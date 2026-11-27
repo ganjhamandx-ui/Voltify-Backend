@@ -1,0 +1,53 @@
+<form method="post" class="tarifa-seccion">
+    {% csrf_token %}
+    <input type="hidden" name="accion" value="estimar">
+    <h4>Consultar estimación eléctrica</h4>
+    <p class="tarifa-descripcion">
+        Usa la opción, red y sector indicados para tu suministro.
+        ETR corresponde al promedio mensual del año calendario anterior.
+        La consulta actual cubre FET 1, hasta 350 kWh mensuales del suministro.
+    </p>
+    <div class="configuracion-field">
+        <label for="estimacion-desde">Desde</label>
+        <input id="estimacion-desde" type="date" name="desde" value="{{ datos_estimacion.desde }}" required>
+    </div>
+    <div class="configuracion-field">
+        <label for="estimacion-hasta">Hasta</label>
+        <input id="estimacion-hasta" type="date" name="hasta" value="{{ datos_estimacion.hasta }}" required>
+    </div>
+    <div class="configuracion-field">
+        <label for="estimacion-opcion">Opción tarifaria</label>
+        <select id="estimacion-opcion" name="opcion" required>
+            <option value="">Selecciona una opción</option>
+            <option value="BT1" {% if datos_estimacion.opcion == 'BT1' %}selected{% endif %}>BT1</option>
+        </select>
+    </div>
+    <div class="configuracion-field">
+        <label for="estimacion-red">Red publicada</label>
+        <input id="estimacion-red" name="red" maxlength="40" value="{{ datos_estimacion.red }}" required>
+    </div>
+    <div class="configuracion-field">
+        <label for="estimacion-tramo">Tramo ETR</label>
+        <input id="estimacion-tramo" name="tramo" type="number" min="1" max="6" value="{{ datos_estimacion.tramo }}" required>
+    </div>
+    <div class="configuracion-field">
+        <label for="estimacion-sector">Sector tarifario, si corresponde</label>
+        <input id="estimacion-sector" name="sector" maxlength="40" value="{{ datos_estimacion.sector }}">
+    </div>
+    <label>
+        <input type="checkbox" name="fet" value="1" {% if datos_estimacion.fet == '1' %}checked{% endif %} required>
+        Confirmo que corresponde al tramo FET 1 del suministro.
+    </label>
+    <button class="configuracion-guardar" type="submit">Consultar estimación</button>
+    {% if error_estimacion %}<p class="campo-error" role="alert">{{ error_estimacion }}</p>{% endif %}
+    {% if estimacion %}
+        <p class="tarifa-descripcion" role="status">Total estimado {{ estimacion.total_estimado_clp }} CLP</p>
+        {% for periodo in estimacion.periodos %}
+            <p>{{ periodo.desde }} a {{ periodo.hasta }} · {{ periodo.kwh }} kWh ·
+                variable {{ periodo.variable_clp }} CLP · fijo {{ periodo.cargo_fijo_clp }} CLP.
+                {{ periodo.tarifa.fuente.emisor }} · edición {{ periodo.version }}.
+                <a href="{{ periodo.tarifa.fuente.url }}">Ver pliego</a>
+            </p>
+        {% endfor %}
+    {% endif %}
+</form>

@@ -1335,6 +1335,8 @@
 
                         </div>
 
+                        {% include "suministro_region.html" with clase="configuracion-field" %}
+
                         <div class="configuracion-field">
 
                             <label
@@ -1408,215 +1410,7 @@
 
                             </div>
 
-                            <p class="tarifa-descripcion">
-                                Voltify puede utilizar una tarifa local
-                                asociada a tu comuna y empresa eléctrica,
-                                o una tarifa ingresada manualmente.
-                            </p>
-
-                            <div class="tarifa-estado">
-
-                                <div class="tarifa-estado-info">
-
-                                    <span class="tarifa-estado-label">
-                                        Tarifa utilizada actualmente
-                                    </span>
-
-                                    {% if tarifa_actual.fuente == 'manual' %}
-
-                                        <div class="tarifa-estado-titulo">
-
-                                            <span
-                                                class="
-                                                    tarifa-estado-punto
-                                                    manual
-                                                "
-                                            ></span>
-
-                                            Tarifa manual
-                                        </div>
-
-                                        <div class="tarifa-estado-detalle">
-                                            Configurada directamente
-                                            por el usuario.
-                                        </div>
-
-                                    {% elif tarifa_actual.fuente == 'automatica_local' %}
-
-                                        <div class="tarifa-estado-titulo">
-
-                                            <span
-                                                class="
-                                                    tarifa-estado-punto
-                                                    activo
-                                                "
-                                            ></span>
-
-                                            Automática local
-                                        </div>
-
-                                        <div class="tarifa-estado-detalle">
-                                            Obtenida desde las tarifas
-                                            registradas para tu comuna
-                                            y empresa eléctrica.
-                                        </div>
-
-                                    {% else %}
-
-                                        <div class="tarifa-estado-titulo">
-
-                                            <span
-                                                class="tarifa-estado-punto"
-                                            ></span>
-
-                                            Sin tarifa configurada
-                                        </div>
-
-                                        <div class="tarifa-estado-detalle">
-                                            No existe una tarifa local
-                                            vigente para esta combinación.
-                                            Puedes utilizar una tarifa manual.
-                                        </div>
-
-                                    {% endif %}
-
-                                </div>
-
-                                {% if tarifa_actual.disponible %}
-
-                                    <div class="tarifa-valores">
-
-                                        <div class="tarifa-valor">
-
-                                            <span>
-                                                Variable
-                                            </span>
-
-                                            <strong>
-                                                ${{ tarifa_actual.valor_kwh|floatformat:2 }}/kWh
-                                            </strong>
-
-                                        </div>
-
-                                        <div class="tarifa-valor">
-
-                                            <span>
-                                                Cargo fijo
-                                            </span>
-
-                                            <strong>
-                                                ${{ tarifa_actual.cargo_fijo_mensual|floatformat:2 }}
-                                            </strong>
-
-                                        </div>
-
-                                    </div>
-
-                                {% endif %}
-
-                            </div>
-
-                            <div class="tarifa-manual-box">
-
-                                <div class="tarifa-switch-fila">
-
-                                    <div class="tarifa-switch-texto">
-
-                                        <strong>
-                                            Usar tarifa manual
-                                        </strong>
-
-                                        <span>
-                                            Actívala si deseas ingresar
-                                            directamente el precio variable
-                                            y el cargo fijo mensual.
-                                        </span>
-
-                                    </div>
-
-                                    <label
-                                        class="tarifa-switch"
-                                        for="{{ form.usar_tarifa_manual.id_for_label }}"
-                                        title="Activar o desactivar tarifa manual"
-                                    >
-
-                                        {{ form.usar_tarifa_manual }}
-
-                                        <span
-                                            class="tarifa-switch-control"
-                                        ></span>
-
-                                    </label>
-
-                                </div>
-
-                                {% for error in form.usar_tarifa_manual.errors %}
-
-                                    <span class="configuracion-error">
-                                        {{ error }}
-                                    </span>
-
-                                {% endfor %}
-
-                                <div
-                                    class="tarifa-manual-campos"
-                                    id="tarifa-manual-campos"
-                                >
-
-                                    <div class="configuracion-field">
-
-                                        <label
-                                            for="{{ form.valor_kwh_manual.id_for_label }}"
-                                        >
-                                            {{ form.valor_kwh_manual.label }}
-                                        </label>
-
-                                        {{ form.valor_kwh_manual }}
-
-                                        <span class="tarifa-ayuda">
-                                            Precio utilizado para calcular
-                                            el costo de cada kWh consumido.
-                                        </span>
-
-                                        {% for error in form.valor_kwh_manual.errors %}
-
-                                            <span class="configuracion-error">
-                                                {{ error }}
-                                            </span>
-
-                                        {% endfor %}
-
-                                    </div>
-
-                                    <div class="configuracion-field">
-
-                                        <label
-                                            for="{{ form.cargo_fijo_manual.id_for_label }}"
-                                        >
-                                            {{ form.cargo_fijo_manual.label }}
-                                        </label>
-
-                                        {{ form.cargo_fijo_manual }}
-
-                                        <span class="tarifa-ayuda">
-                                            Monto mensual que se cobra una
-                                            sola vez, independiente del consumo.
-                                        </span>
-
-                                        {% for error in form.cargo_fijo_manual.errors %}
-
-                                            <span class="configuracion-error">
-                                                {{ error }}
-                                            </span>
-
-                                        {% endfor %}
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
+                            <p class="tarifa-descripcion">Consulta la estimación para tu período y suministro.</p>
                         </div>
 
                     </div>
@@ -1656,6 +1450,7 @@
 
                 </form>
 
+                {% include "estimacion_configuracion.html" %}
             </section>
 
             <aside class="configuracion-info-card">
@@ -1823,39 +1618,8 @@
 
                         <div class="resumen-tarifa-estado">
 
-                            {% if tarifa_actual.fuente == 'manual' %}
-
-                                <strong>
-                                    Manual
-                                </strong>
-
-                                <span>
-                                    Tarifa ingresada por el usuario.
-                                </span>
-
-                            {% elif tarifa_actual.fuente == 'automatica_local' %}
-
-                                <strong>
-                                    Automática local
-                                </strong>
-
-                                <span>
-                                    Tarifa vigente según comuna
-                                    y empresa eléctrica.
-                                </span>
-
-                            {% else %}
-
-                                <strong>
-                                    Sin tarifa disponible
-                                </strong>
-
-                                <span>
-                                    No hay una tarifa vigente
-                                    configurada actualmente.
-                                </span>
-
-                            {% endif %}
+                            <strong>{{ usuario.empresa|default:"Distribuidora pendiente" }}</strong>
+                            <span>{{ usuario.comuna.nombre_comuna }}</span>
 
                         </div>
                                                 {% if tarifa_actual.disponible %}
@@ -1956,81 +1720,9 @@
 
 </div>
 
-<script>
-    document.addEventListener(
-        'DOMContentLoaded',
-        function () {
-            const interruptor = document.getElementById(
-                '{{ form.usar_tarifa_manual.id_for_label }}'
-            );
 
-            const valorKwh = document.getElementById(
-                '{{ form.valor_kwh_manual.id_for_label }}'
-            );
 
-            const cargoFijo = document.getElementById(
-                '{{ form.cargo_fijo_manual.id_for_label }}'
-            );
-
-            const campos = document.getElementById(
-                'tarifa-manual-campos'
-            );
-
-            function actualizarTarifaManual() {
-                if (
-                    !interruptor
-                    ||
-                    !valorKwh
-                    ||
-                    !cargoFijo
-                    ||
-                    !campos
-                ) {
-                    return;
-                }
-
-                const activada = interruptor.checked;
-
-                valorKwh.readOnly = !activada;
-                cargoFijo.readOnly = !activada;
-
-                valorKwh.setAttribute(
-                    'aria-disabled',
-                    activada
-                        ? 'false'
-                        : 'true'
-                );
-
-                cargoFijo.setAttribute(
-                    'aria-disabled',
-                    activada
-                        ? 'false'
-                        : 'true'
-                );
-
-                campos.classList.toggle(
-                    'bloqueado',
-                    !activada
-                );
-
-                if (!activada) {
-                    valorKwh.blur();
-                    cargoFijo.blur();
-                }
-            }
-
-            if (interruptor) {
-                interruptor.addEventListener(
-                    'change',
-                    actualizarTarifaManual
-                );
-            }
-
-            actualizarTarifaManual();
-        }
-    );
-</script>
-
+{% include "suministro_script.html" %}
 </body>
 
 </html>

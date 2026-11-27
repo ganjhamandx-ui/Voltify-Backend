@@ -1,0 +1,27 @@
+VOLTIFY | EVALUACIÓN 4
+Raúl Felipe Infante Guzmán · Programación Back End TI3041
+
+DEMOSTRACIÓN INDIVIDUAL · 10 MINUTOS
+
+00:00–01:00 | Abre Voltify en la instalación de demostración. Explica el problema de estimar consumo y muestra la navegación existente. Usa una cuenta y registros preparados para la prueba.
+01:00–02:00 | Muestra Región, Comuna y Distribuidora. Cambia la región y luego la comuna. Explica cómo se limpia una elección dependiente y cómo el servidor valida el conjunto.
+02:00–03:00 | Muestra en Configuración una estimación con condiciones de un suministro cubierto. Identifica kWh, cargo variable, cargo fijo prorrateado y pliego de origen.
+03:00–04:00 | Consulta el estado y la ficha de tarifa por HTTPS desde un cliente independiente. Muestra la URL y contrasta el importe con el pliego. Si falta publicación, indica que la evidencia está pendiente.
+04:00–05:00 | Envía GET a artefactos sin JWT y muestra el 401. Inicia sesión por el formulario y emite un JWT con CSRF. Oculta token y contraseña al proyectar.
+05:00–07:00 | Demuestra POST, GET, PUT/PATCH y DELETE de un artefacto desechable. Muestra el 400 al enviar potencia cero. Confirma persistencia con una lectura nueva.
+07:00–08:00 | Abre Django Admin. Quita y repón el permiso de lectura en un grupo de prueba. Repite GET con el mismo JWT para mostrar 403 y 200.
+08:00–09:00 | Consulta un mes sin cobertura y muestra el error. Comprueba que aún se pueden leer kWh. Abre routing y serializers.
+09:00–10:00 | Muestra la migración aditiva y el historial conservado. Explica cobertura, límites y cómo se valida la evidencia.
+
+DEFENSA INDIVIDUAL · 5 MINUTOS
+
+¿Qué recorrido sigue un formulario? URL dirige a la vista, que valida los datos, usa ORM o el cliente tarifario y entrega contexto a la plantilla.
+¿Qué separa el modelo de tarifa anterior del historial ES4? La relación anterior preserva los datos recibidos en la etapa anterior. La tabla de estimaciones conserva período, cantidades, versión y pliego de una consulta terminada.
+¿Por qué usar un servicio Worker? Publica el catálogo con ciclo de despliegue independiente de Django. Su información es pública y describe tarifas, mientras las cuentas y consumos permanecen en MySQL.
+¿Qué valida DRF al registrar un artefacto? Controla campos y tipos, aplica el mínimo de potencia y resuelve una categoría existente. Asocia el propietario a partir de la cuenta identificada.
+¿Qué diferencias tienen PUT y PATCH? PUT recibe la representación editable completa. PATCH valida y modifica los campos enviados.
+¿Cómo distingue 401, 403 y 404? 401 indica un problema de autenticación Bearer. 403 indica que la cuenta autenticada carece del permiso. Para una cuenta residencial, un ID ajeno queda fuera del queryset y responde 404.
+¿Qué cambia cuando se quita un permiso? El siguiente request carga la cuenta y revisa sus permisos actuales. El JWT identifica la cuenta, con expiración, audiencia y vínculo al hash de contraseña.
+¿Cómo se calcula el cargo fijo? Se prorratea por días del intervalo en cada mes, una vez para el suministro. Los componentes variables se multiplican por los kWh del mismo mes.
+¿Qué ocurre si falla el proveedor? Se conserva el consumo y se comunica que el costo está indisponible. Solo se crea el historial cuando se resolvieron todos los meses.
+¿Cómo se validó la ayuda de IA? Se contrastaron columnas y notas de los pliegos, se ejecutaron pruebas sobre los endpoints y se comprobó la migración con MySQL real mediante una copia aislada.

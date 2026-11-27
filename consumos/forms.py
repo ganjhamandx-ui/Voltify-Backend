@@ -1,12 +1,16 @@
 from django import forms
 from django.contrib.admin.forms import AdminAuthenticationForm
 from django.core.exceptions import ValidationError
+from django.utils.text import slugify
 
 from .models import (
     Artefacto,
+    Comuna,
+    EmpresaElectrica,
     MetaMensual,
     Usuario,
 )
+from .tarifas_externas import TarifaNoDisponible, territorios
 
 
 MENSAJE_CREDENCIALES_INVALIDAS = 'Acceso no autorizado.'
@@ -31,8 +35,60 @@ class LoginAdminForm(AdminAuthenticationForm):
             raise
 
 
+class FormularioSuministro(forms.ModelForm):
+    region = forms.ChoiceField(label='Región')
+    comuna = forms.ChoiceField(label='Comuna')
+    empresa = forms.ChoiceField(label='Distribuidora eléctrica')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.error_catalogo = ''
+        try:
+            self.catalogo = territorios()
+        except TarifaNoDisponible:
+            self.catalogo = {}
+        if not self.catalogo:
+            self.error_catalogo = 'Catálogo territorial no disponible. Intenta nuevamente.'
+
+        self.actual = None
+        if self.instance.pk and self.instance.empresa_id:
+            nombres = (
+                self.instance.comuna.region, self.instance.comuna.nombre_comuna,
+                self.instance.empresa.nombre_empresa,
+            )
+            self.actual = tuple(map(slugify, nombres))
+            self.catalogo.setdefault(self.actual, nombres)
+            self.initial.update(zip(('region', 'comuna', 'empresa'), self.actual))
+        for indice, campo in enumerate(('region', 'comuna', 'empresa')):
+            opciones = {claves[indice]: nombres[indice] for claves, nombres in self.catalogo.items()}
+            self.fields[campo].choices = [('', 'Selecciona una opción'), *sorted(
+                opciones.items(), key=lambda opcion: opcion[1],
+            )]
+        self.combinaciones = list(self.catalogo)
+
+    def clean(self):
+        datos = super().clean()
+        claves = tuple(datos.get(campo) for campo in ('region', 'comuna', 'empresa'))
+        if all(claves) and claves not in self.catalogo:
+            self.add_error('empresa', 'La distribuidora no está disponible en la región y comuna seleccionadas.')
+        return datos
+
+    def save(self, commit=True):
+        perfil = super().save(commit=False)
+        claves = tuple(self.cleaned_data[campo] for campo in ('region', 'comuna', 'empresa'))
+        if claves != self.actual:
+            region, comuna, empresa = self.catalogo[claves]
+            perfil.comuna = Comuna.objects.filter(
+                region__iexact=region, nombre_comuna__iexact=comuna,
+            ).order_by('pk').first() or Comuna.objects.create(region=region, nombre_comuna=comuna)
+            perfil.empresa, _ = EmpresaElectrica.objects.get_or_create(nombre_empresa=empresa)
+        if commit:
+            perfil.save()
+        return perfil
+
+
 # Formulario para registrar nuevos usuarios
-class RegistroUsuarioForm(forms.ModelForm):
+class RegistroUsuarioForm(FormularioSuministro):
     contrasena = forms.CharField(
         label='Contraseña',
         widget=forms.PasswordInput(
@@ -60,8 +116,6 @@ class RegistroUsuarioForm(forms.ModelForm):
             'nombre',
             'correo',
             'telefono',
-            'comuna',
-            'empresa',
         ]
 
         labels = {
@@ -94,20 +148,6 @@ class RegistroUsuarioForm(forms.ModelForm):
                 }
             ),
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        # Muestra opciones vacías claras en los campos de selección
-        self.fields['comuna'].empty_label = (
-            'Selecciona tu comuna'
-        )
-
-        self.fields['empresa'].empty_label = (
-            'Selecciona tu empresa eléctrica'
-        )
-
-        self.fields['empresa'].required = True
 
     def clean(self):
         cleaned_data = super().clean()
@@ -304,7 +344,7 @@ class ArtefactoForm(forms.ModelForm):
 
 
 # Formulario para actualizar los datos y la tarifa del usuario
-class ConfiguracionUsuarioForm(forms.ModelForm):
+class ConfiguracionUsuarioForm(FormularioSuministro):
     class Meta:
         model = Usuario
 
@@ -312,11 +352,6 @@ class ConfiguracionUsuarioForm(forms.ModelForm):
             'nombre',
             'correo',
             'telefono',
-            'comuna',
-            'empresa',
-            'usar_tarifa_manual',
-            'valor_kwh_manual',
-            'cargo_fijo_manual',
         ]
 
         labels = {
@@ -326,17 +361,6 @@ class ConfiguracionUsuarioForm(forms.ModelForm):
             'comuna': 'Comuna',
             'empresa': 'Empresa eléctrica',
 
-            'usar_tarifa_manual': (
-                'Usar tarifa manual'
-            ),
-
-            'valor_kwh_manual': (
-                'Precio variable de electricidad ($/kWh)'
-            ),
-
-            'cargo_fijo_manual': (
-                'Cargo fijo mensual ($)'
-            ),
         }
 
         widgets = {
@@ -361,88 +385,9 @@ class ConfiguracionUsuarioForm(forms.ModelForm):
                 }
             ),
 
-            'usar_tarifa_manual': forms.CheckboxInput(),
-
-            'valor_kwh_manual': forms.NumberInput(
-                attrs={
-                    'placeholder': 'Ej. 185',
-                    'min': '0.01',
-                    'step': '0.01',
-                    'autocomplete': 'off',
-                }
-            ),
-
-            'cargo_fijo_manual': forms.NumberInput(
-                attrs={
-                    'placeholder': 'Ej. 2200',
-                    'min': '0',
-                    'step': '0.01',
-                    'autocomplete': 'off',
-                }
-            ),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
 
-        self.fields['comuna'].empty_label = (
-            'Selecciona tu comuna'
-        )
-
-        self.fields['empresa'].empty_label = (
-            'Selecciona tu empresa eléctrica'
-        )
-
-        self.fields['empresa'].required = True
-
-        # Los valores manuales solo son obligatorios si se activa la tarifa manual
-        self.fields[
-            'usar_tarifa_manual'
-        ].required = False
-
-        self.fields[
-            'valor_kwh_manual'
-        ].required = False
-
-        self.fields[
-            'cargo_fijo_manual'
-        ].required = False
-
-    def clean(self):
-        cleaned_data = super().clean()
-
-        usar_tarifa_manual = cleaned_data.get(
-            'usar_tarifa_manual'
-        )
-
-        valor_kwh_manual = cleaned_data.get(
-            'valor_kwh_manual'
-        )
-
-        cargo_fijo_manual = cleaned_data.get(
-            'cargo_fijo_manual'
-        )
-
-        # Valida los valores cuando el usuario activa la tarifa manual
-        if usar_tarifa_manual:
-            if valor_kwh_manual is None:
-                self.add_error(
-                    'valor_kwh_manual',
-                    (
-                        'Ingresa el precio variable '
-                        'de electricidad por kWh.'
-                    )
-                )
-
-            if cargo_fijo_manual is None:
-                self.add_error(
-                    'cargo_fijo_manual',
-                    (
-                        'Ingresa el cargo fijo mensual.'
-                    )
-                )
-
-        return cleaned_data
 
 
 # Formulario para crear o actualizar la meta mensual

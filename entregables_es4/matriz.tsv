@@ -1,0 +1,21 @@
+Criterio	Implementación	Evidencia	Ubicación	Estado
+Configuración Django y BD	Django 5.2 y MySQL 8.4.9	Check y dos bases de prueba	voltify_backend/settings.py	Verificado
+Modelos	Estimaciones y relaciones históricas	Migración aditiva y conteos	consumos/migrations/0015_estimacion_tarifaria.py	Verificado
+DRF	Router y configuración JWT	Endpoints ejecutados en pruebas	voltify_backend/urls.py	Verificado
+Serializers	Campos de artefacto, consumo y estimación	Rechazo de potencia inválida	consumos/api.py	Verificado parcialmente
+REST	Recursos versionados	GET, POST, PUT, PATCH y DELETE	consumos/test_api_es4.py	Verificado
+CRUD	Artefactos y persistencia	Pruebas de alta, lectura, edición y eliminación	consumos/test_api_es4.py	Verificado
+JSON	Representaciones y estados	Contrato y tests	consumos/api.py	Verificado parcialmente
+API externa	Worker HTTPS y catalogación	Contrato y respuestas públicas verificadas	tarifas_worker	Verificado para noviembre de 2026
+Autenticación	JWT de cinco minutos y sesión CSRF	Pruebas Bearer ausente, inválido y vencido	consumos/test_api_es4.py	Verificado parcialmente
+Roles y permisos	Permisos vigentes por acción	POST de Django Admin y GET con el mismo JWT	consumos/test_api_es4.py	Verificado en pruebas
+Seguridad	Sesiones, bloqueo e aislamiento	Pruebas aisladas	consumos/test_api_es4.py	Verificado parcialmente
+Calidad técnica	Cliente, cálculo, recursos e importadores separados	Revisión y pruebas	consumos/tarifas_externas.py	Parcial en agregados web
+Informe	Dieciséis secciones y anexos	Documento y fuente	entregables_es4/informe_fuente.txt	Sección y fecha pendientes
+Registro de prompts	Cinco solicitudes reales	Registro cronológico	entregables_es4/prompts.txt	Preparado
+Validación IA	Contraste con originales y pruebas	Evidencias de ejecución	entregables_es4/evidencias.txt	Verificación parcial
+Ética y aprendizaje	Borrador de reflexión	Revisión personal requerida	entregables_es4/prompts.txt	Pendiente revisión del autor
+Presentación	Exposición individual	Diapositivas y notas	Presentación Voltify ES4	Preparación individual pendiente
+Demostración	Guion de diez minutos	Secuencia de ejecución	entregables_es4/guiones.txt	Exposición en vivo pendiente
+Defensa individual	Preguntas vinculadas al código	Guion de cinco minutos	entregables_es4/guiones.txt	Defensa pendiente
+Dominio integral	Relación de arquitectura, datos y seguridad	Informe, presentación y guiones	entregables_es4	Demostración individual pendiente

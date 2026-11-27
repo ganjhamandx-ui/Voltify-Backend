@@ -1,4 +1,23 @@
-# ⚡ Voltify — Back End | Evaluación Sumativa 3
+# Voltify Back End · Evaluación 4
+
+Voltify ofrece endpoints privados bajo `/api/v1/`. El navegador conserva sesiones Django y CSRF. Para obtener un JWT, inicia sesión por el formulario habitual y envía un POST a `/api/v1/token/` con la cookie de sesión y el encabezado `X-CSRFToken`. El JWT Bearer dura cinco minutos. Para renovarlo, la sesión web debe seguir activa. Cambiar la contraseña invalida el token antes de su expiración.
+
+| Recurso | Operaciones |
+|---|---|
+| `/api/v1/artefactos/` | GET y POST |
+| `/api/v1/artefactos/{id}/` | GET, PUT, PATCH y DELETE |
+| `/api/v1/consumos/`, `/api/v1/consumos/{id}/` | GET |
+| `/api/v1/estimaciones/`, `/api/v1/estimaciones/{id}/` | POST de un cálculo y GET del resultado histórico, respectivamente |
+
+Asigna desde Admin los permisos de modelo necesarios a la cuenta de prueba. Las cuentas sin rol administrativo operan sobre su propio perfil. El alta de artefactos y el cálculo tarifario requieren que la cuenta tenga perfil Voltify. Los permisos se vuelven a consultar en cada solicitud.
+
+Completa `VOLTIFY_TARIFF_API_URL` en el `.env` privado con la URL del Worker publicado: https://voltify-backend-tarifas-es4.tarifas-worker.workers.dev. Consulta su [contrato y cobertura](tarifas_worker/README.md). El registro y la selección de un nuevo suministro dependen de ese catálogo. Configuración y la API pueden solicitar una estimación para los meses cubiertos cuando se indican las condiciones reales. El cargo fijo se prorratea por días calendario de cada mes. Los costos agregados de dashboard, reportes y metas quedan pendientes de conectar al estimador por período, con los kWh disponibles. Las filas históricas anteriores a ES4 se conservan con su procedencia original.
+
+En un entorno virtual accesible con Python 3.12 o 3.13, instala `requirements.txt`, aplica las migraciones sobre MySQL y arranca con `python manage.py runserver`. Ejecuta `python manage.py test --settings=voltify_backend.settings_test --noinput` para las pruebas aisladas y `node --test tarifas_worker/test.mjs` para el catálogo y contrato del Worker.
+
+Para demostrar CRUD sobre una cuenta de prueba con perfil y permisos, ejecuta `python scripts/demostracion_es4.py CUENTA_DE_PRUEBA`. El script pide la contraseña en privado.
+
+## Referencia de Evaluación 3
 
 **Voltify** es una aplicación web académica para registrar artefactos eléctricos, visualizar consumos y costos, revisar reportes y definir metas. Esta evaluación se enfoca en **Django Admin, persistencia de datos, CRUD, autenticación, roles, seguridad, sesiones y cookies**.
 

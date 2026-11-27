@@ -1,0 +1,34 @@
+VOLTIFY / VERIFICACIÓN ES4 / 27-11-2026
+
+PUBLICACIÓN
+Worker: voltify-backend-tarifas-es4
+Versión Cloudflare activa: fa1669a8-2407-45e2-be0e-2d8d7f150049
+URL: https://voltify-backend-tarifas-es4.tarifas-worker.workers.dev
+GET /v1/estado mediante curl con verificación TLS:
+{"version":"2026-11-27.1","estado":"ok","registros":36}
+
+Wrangler verificó la cuenta autorizada y que el nombre era nuevo. El despliegue activó workers.dev sin contratar servicios ni añadir bindings. La compilación midió 4,88 KiB comprimidos y Cloudflare informó 1 ms de inicialización. El acceso TLS inicial falló durante la activación y pasó en el reintento con la validación de certificados habilitada. El Worker respondió con el servidor local de catálogo apagado.
+
+DJANGO Y HTTPS
+Se ejecutaron consultas reales con el cliente de Django. Para 10 kWh en noviembre completo, ETR 1 y FET 1:
+Edelaysen, Chile Chico, Aéreo: 287.770 CLP/kWh, fijo 1319.14 CLP, total 4196.84 CLP.
+Enel, Cerrillos, BT_AA: 237.639 CLP/kWh, fijo 734.64 CLP, total 3111.03 CLP.
+CGE, Alhué, Aéreo, STxE-6-A: 247.507 CLP/kWh, fijo 1075.36 CLP, total 3550.43 CLP.
+7 de 30 días en Chile Chico: fijo 307.80 CLP. Octubre devolvió sin cobertura.
+
+Flujo Django con BD desechable y red real: registro válido 302, combinación alterada rechazada, login 302, emisión sin CSRF 403. La API retornó 201 por 10 kWh en 7 días con total 3185.50 CLP y la lectura del historial devolvió 200. La configuración web mostró el mismo total. Un período de octubre devolvió 422 sin crear una tercera estimación.
+
+BASE DE DATOS
+MySQL 8.4.9, base voltify_e3, puerto 3307. Respaldo privado previo a 0015.
+Migración de base vacía validada en otra instancia MySQL 8.4.9. Restauración y migración de una copia validadas en la misma instancia aislada.
+Conteos conservados en la copia: 6 auth_user, 3 auth_group, 2 usuario, 8 artefacto, 2382 consumo, 1 tarifa y 11 retenciones.
+Migración 0015 aplicada a la base de referencia después de probar ambas rutas. System check sin incidencias y makemigrations --check sin diferencias.
+
+PRUEBAS AUTOMATIZADAS
+python manage.py test --settings=voltify_backend.settings_test --noinput
+110 pruebas superadas. Incluye CRUD, aislamiento, JWT ausente, inválido y vencido, permisos efectivos, retención, timeout, JSON inválido y caída simulada con históricos dispares. En una base de prueba, el formulario de Django Admin quitó y repuso el permiso del grupo. Con el mismo JWT, las respuestas cambiaron de 200 a 403 y volvieron a 200.
+node --test tarifas_worker/test.mjs
+2 pruebas superadas. Incluye 36 IDs únicos, contraste con una ficha por fuente principal y estados de cobertura/validación.
+
+LÍMITES
+Septiembre y octubre no ingresaron a la edición del catálogo. Los costos agregados de dashboard, reportes y metas quedan pendientes de conectar al estimador mensual. Quedan pendientes la comparación visual web antes/después y la demostración en vivo del estudiante. El CLI confirma la cuenta y los recursos desplegados. La etiqueta del plan de la cuenta no se observó directamente en el panel.

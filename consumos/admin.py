@@ -67,7 +67,7 @@ class UsuarioAdmin(admin.ModelAdmin):
         return False
 
     def get_readonly_fields(self, request, obj=None):
-        return ('correo',) if obj else ()
+        return ('correo', 'usar_tarifa_manual', 'valor_kwh_manual', 'cargo_fijo_manual') if obj else ()
 
     list_display = (
         'id_usuario',
@@ -76,7 +76,6 @@ class UsuarioAdmin(admin.ModelAdmin):
         'telefono',
         'comuna',
         'empresa',
-        'usar_tarifa_manual',
         'fecha_registro',
     )
 
@@ -89,7 +88,6 @@ class UsuarioAdmin(admin.ModelAdmin):
     )
 
     list_filter = (
-        'usar_tarifa_manual',
         'comuna',
         'empresa',
         'fecha_registro',
@@ -202,6 +200,15 @@ class ArtefactoAdmin(admin.ModelAdmin):
 
 @admin.register(Tarifa)
 class TarifaAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     list_display = (
         'id_tarifa',
         'empresa',

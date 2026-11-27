@@ -1,12 +1,21 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import SimpleRouter
 
-from consumos import views
+from consumos import api, views
 from consumos.seguridad_admin import seguridad_acceso
 
 
 # Define las rutas principales del proyecto Voltify
+router = SimpleRouter()
+router.register('artefactos', api.ArtefactoViewSet)
+router.register('consumos', api.ConsumoViewSet)
+
 urlpatterns = [
+    path('api/v1/token/', api.emitir_token, name='emitir_token'),
+    path('api/v1/estimaciones/', api.crear_estimacion, name='crear_estimacion'),
+    path('api/v1/estimaciones/<int:pk>/', api.estimacion_guardada, name='estimacion_guardada'),
+    path('api/v1/', include(router.urls)),
     path('admin/seguridad-acceso/', admin.site.admin_view(seguridad_acceso), name='seguridad_acceso'),
     # Acceso al administrador de Django
     path(

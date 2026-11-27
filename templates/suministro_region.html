@@ -1,0 +1,6 @@
+<div class="{{ clase }}">
+    <label for="{{ form.region.id_for_label }}">{{ form.region.label }}</label>
+    {{ form.region }}
+    {% for error in form.region.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+    {% if form.error_catalogo %}<div class="campo-error" role="status">{{ form.error_catalogo }}</div>{% endif %}
+</div>

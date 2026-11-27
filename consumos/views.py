@@ -34,16 +34,18 @@ from .forms import (
     ConfiguracionUsuarioForm,
     MetaMensualForm,
 )
+from .api import EstimacionSerializer
 
 from .models import (
     Alerta,
     Artefacto,
     Consumo,
+    EstimacionTarifaria,
     MetaMensual,
     RecuperacionContrasena,
-    Tarifa,
     Usuario,
 )
+from .tarifas_externas import TarifaNoDisponible, estimar_consumos
 
 
 # Los consumos historicos se conservan aunque el artefacto sea eliminado
@@ -116,65 +118,16 @@ def usuario_voltify_requerido(view_func):
     return wrapper
 
 
-# Obtiene la tarifa manual o local configurada para el usuario
 def obtener_tarifa_usuario(usuario):
-    tarifa_info = {
+    """Las vistas antiguas muestran kWh mientras se integra el cálculo por período."""
+    return {
         'disponible': False,
         'fuente': 'sin_configurar',
         'valor_kwh': None,
         'cargo_fijo_mensual': None,
-        'tarifa_id': None,
-        'empresa': (
-            usuario.empresa.nombre_empresa
-            if usuario.empresa
-            else ''
-        ),
-        'comuna': (
-            usuario.comuna.nombre_comuna
-            if usuario.comuna
-            else ''
-        ),
+        'empresa': usuario.empresa.nombre_empresa if usuario.empresa_id else '',
+        'comuna': usuario.comuna.nombre_comuna,
     }
-
-    # Usa la tarifa manual cuando el usuario la tiene activada
-    if usuario.usar_tarifa_manual:
-        if (
-            usuario.valor_kwh_manual is not None
-            and usuario.cargo_fijo_manual is not None
-        ):
-            tarifa_info['disponible'] = True
-            tarifa_info['fuente'] = 'manual'
-            tarifa_info['valor_kwh'] = usuario.valor_kwh_manual
-            tarifa_info['cargo_fijo_mensual'] = usuario.cargo_fijo_manual
-
-        return tarifa_info
-
-    if not usuario.comuna_id or not usuario.empresa_id:
-        return tarifa_info
-
-    hoy = timezone.localdate()
-
-    # Busca la tarifa local vigente según empresa y comuna
-    tarifas = (
-        Tarifa.objects.filter(
-            empresa=usuario.empresa,
-            comuna=usuario.comuna,
-            fecha_inicio__lte=hoy
-        )
-        .order_by('-fecha_inicio')
-    )
-
-    for tarifa in tarifas:
-        if tarifa.fecha_fin is None or tarifa.fecha_fin >= hoy:
-            tarifa_info['disponible'] = True
-            tarifa_info['fuente'] = 'automatica_local'
-            tarifa_info['valor_kwh'] = tarifa.valor_kwh
-            tarifa_info['cargo_fijo_mensual'] = tarifa.cargo_fijo_mensual
-            tarifa_info['tarifa_id'] = tarifa.id_tarifa
-            break
-
-    return tarifa_info
-
 
 
 # Prepara los datos principales que utiliza el dashboard
@@ -1145,8 +1098,29 @@ def configuracion(request):
         )
 
 
-    # Procesa los cambios enviados desde el formulario de configuración
-    if request.method == 'POST':
+    estimacion = None
+    datos_estimacion = {}
+    error_estimacion = ''
+    if request.method == 'POST' and request.POST.get('accion') == 'estimar':
+        form = ConfiguracionUsuarioForm(instance=usuario)
+        datos_estimacion = request.POST
+        parametros = {
+            clave: request.POST[clave]
+            for clave in EstimacionSerializer().fields if request.POST.get(clave)
+        }
+        serializer = EstimacionSerializer(data=parametros)
+        if not usuario.empresa_id:
+            error_estimacion = 'Guarda una distribuidora para consultar la tarifa.'
+        elif not serializer.is_valid():
+            error_estimacion = 'Revisa las fechas y las condiciones del suministro.'
+        else:
+            try:
+                estimacion = estimar_consumos(usuario, serializer.validated_data)
+            except TarifaNoDisponible:
+                error_estimacion = 'Tarifa no disponible para esas condiciones. Revisa los datos o reintenta.'
+            else:
+                EstimacionTarifaria.objects.create(usuario=usuario, resultado=estimacion)
+    elif request.method == 'POST':
         form = ConfiguracionUsuarioForm(
             request.POST,
             instance=usuario
@@ -1225,6 +1199,9 @@ def configuracion(request):
         'usuario': usuario,
         'form': form,
         'tarifa_actual': tarifa_info,
+        'estimacion': estimacion,
+        'datos_estimacion': datos_estimacion,
+        'error_estimacion': error_estimacion,
         'activa': 'configuracion',
     }
 

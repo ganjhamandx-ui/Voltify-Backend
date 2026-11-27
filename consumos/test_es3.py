@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from django.contrib import admin
 from django.contrib.auth import get_user_model
@@ -127,9 +128,14 @@ class ES3Tests(TestCase):
         respuesta = self.client.post('/dashboard/preferencia-periodo/', {'periodo': 'week'}, secure=True)
         self.assertTrue(respuesta.cookies['voltify_periodo_dashboard']['secure'])
 
-    def test_registro_crea_ambas_cuentas_sin_privilegios(self):
+    @patch('consumos.forms.territorios', return_value={
+        ('prueba', 'comuna-de-prueba', 'empresa-de-prueba'): (
+            'Prueba', 'Comuna de prueba', 'Empresa de prueba',
+        ),
+    })
+    def test_registro_crea_ambas_cuentas_sin_privilegios(self, _catalogo):
         respuesta = self.client.post('/crear-cuenta/', {'nombre': 'Nuevo', 'correo': 'nuevo@example.com',
-            'comuna': self.comuna.pk, 'empresa': self.empresa.pk,
+            'region': 'prueba', 'comuna': 'comuna-de-prueba', 'empresa': 'empresa-de-prueba',
             'contrasena': self.clave, 'confirmar_contrasena': self.clave})
         self.assertEqual(respuesta.status_code, 302)
         perfil = Usuario.objects.get(correo='nuevo@example.com')
@@ -139,9 +145,14 @@ class ES3Tests(TestCase):
         self.assertFalse(user.is_superuser)
         self.assertTrue(check_password(self.clave, user.password))
 
-    def test_registro_rechaza_clave_debil(self):
+    @patch('consumos.forms.territorios', return_value={
+        ('prueba', 'comuna-de-prueba', 'empresa-de-prueba'): (
+            'Prueba', 'Comuna de prueba', 'Empresa de prueba',
+        ),
+    })
+    def test_registro_rechaza_clave_debil(self, _catalogo):
         self.client.post('/crear-cuenta/', {'nombre': 'Nuevo', 'correo': 'nuevo@example.com',
-            'comuna': self.comuna.pk, 'empresa': self.empresa.pk,
+            'region': 'prueba', 'comuna': 'comuna-de-prueba', 'empresa': 'empresa-de-prueba',
             'contrasena': '123', 'confirmar_contrasena': '123'})
         self.assertFalse(Usuario.objects.filter(correo='nuevo@example.com').exists())
 

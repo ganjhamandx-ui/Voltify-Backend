@@ -307,7 +307,7 @@ class Artefacto(models.Model):
         verbose_name_plural = 'artefactos'
 
 
-# Guarda las tarifas eléctricas según empresa, comuna y período
+# Preserva referencias de consumos anteriores a ES4.
 class Tarifa(models.Model):
     id_tarifa = models.AutoField(
         primary_key=True,
@@ -615,3 +615,12 @@ class RetencionArtefacto(models.Model):
         constraints = [models.UniqueConstraint(
             fields=['usuario', 'artefacto_id_historico'], name='retencion_usuario_artefacto'
         )]
+
+
+class EstimacionTarifaria(models.Model):
+    """Resultado histórico con los cargos y documentos de la consulta."""
+
+    id = models.AutoField(primary_key=True)
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE)
+    fecha = models.DateTimeField(auto_now_add=True)
+    resultado = models.JSONField()

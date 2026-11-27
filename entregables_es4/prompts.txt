@@ -1,0 +1,17 @@
+REGISTRO CRONOLÓGICO · CODEX
+Los fragmentos entre comillas son solicitudes reales del estudiante. La instrucción inicial completa se conserva en encargo_original.txt. Las acciones documentadas corresponden al trabajo de Codex y sus herramientas.
+
+1. Encargo inicial. “Actúa como responsable de implementar la Evaluación 4 de Programación Back End en mi proyecto Voltify.” Objetivo: completar la pauta sobre el repositorio existente. Resultado: inspección de rama, MySQL, modelos y flujo de tarifas. Uso: diseño separado de DRF y Worker. Corrección: se verificó que el intérprete del venv no arrancaba y se validó en un runtime accesible. Validación: migración sobre MySQL vacío y copia.
+
+2. Aclaración de fuentes. “No te quedes esperando a que yo te adjunte el PDF de Enel u otros archivos tarifarios que están publicados en internet.” Objetivo: descargar fuentes directamente. Resultado: recuperación del PDF de Enel de noviembre mediante el enlace oficial en navegador. Corrección: se cambió el método de descarga tras HTTP 403. Validación: firma PDF, páginas, vigencia y hash.
+
+3. Aclaración de autoría. “El proyecto Voltify se desarrolla de forma individual.” Objetivo: adaptar los materiales a un estudiante. Resultado: portada y guiones individuales. Corrección: sección y fecha se mantuvieron pendientes. Validación: datos cotejados con la información entregada por el autor.
+
+4. Alcance del despliegue. “Publica la API de tarifas como un Worker independiente, con el nombre voltify-backend-tarifas-es4, utilizando el plan gratuito.” Objetivo: separar el servicio de Voltify IoT. Resultado: configuración de Wrangler con ese nombre. Corrección: se delimitó el directorio de trabajo y se verificó el remoto. Validación: inspección de wrangler.toml y ejecución previa en seco.
+
+5. Autorización por OAuth. “Comprueba si Wrangler ya está autorizado. Si todavía falta la autorización, vuelve a iniciar el flujo OAuth para que yo lo autorice desde el navegador.” Objetivo: habilitar publicación sin compartir credenciales. Resultado: whoami identificó el estado y se emitió un código de dispositivo. Corrección: abrir Account home y autorizar Wrangler son pasos distintos. Validación: la evidencia de publicación registra el resultado real.
+
+BORRADOR PARA REVISIÓN PERSONAL DE RAÚL
+Quiero explicar con mis palabras qué aprendí al separar una tarifa pública de los consumos privados. Un caso que puedo comentar es la diferencia entre el ETR del año anterior y los kWh del intervalo, y cómo comprobé las unidades y la condición FET antes de estimar.
+
+La IA sirvió para revisar el código, proponer tests y reunir documentación. La validación debe seguir apoyándose en la lectura de los pliegos y la ejecución del sistema. Para mi reflexión final debo añadir qué verifiqué personalmente, qué corregiría y cómo evitaría divulgar credenciales o confundir una simulación con una integración publicada.

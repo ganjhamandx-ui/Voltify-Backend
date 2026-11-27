@@ -27,7 +27,7 @@ def cargar_env(ruta):
         permitidas = {
             'DJANGO_SECRET_KEY', 'DJANGO_DEBUG', 'DJANGO_ALLOWED_HOSTS',
             'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'DB_HOST', 'DB_PORT',
-            'DJANGO_COOKIE_SECURE', 'LOGIN_SECURITY_DB',
+            'DJANGO_COOKIE_SECURE', 'LOGIN_SECURITY_DB', 'VOLTIFY_TARIFF_API_URL',
         }
         if separador and clave.strip() in permitidas:
             valor = valor.strip()
@@ -52,6 +52,7 @@ ALLOWED_HOSTS = [host.strip() for host in os.environ.get(
 
 # Aplicaciones instaladas en Django
 INSTALLED_APPS = [
+    'rest_framework',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -224,3 +225,11 @@ CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = 'Lax'
 
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ['consumos.jwt_auth.AutenticacionJWT'],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+}
+
+VOLTIFY_TARIFF_API_URL = os.environ.get('VOLTIFY_TARIFF_API_URL', '')

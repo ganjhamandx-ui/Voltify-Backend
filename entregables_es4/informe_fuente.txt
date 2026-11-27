@@ -1,0 +1,75 @@
+# 1. Portada
+Voltify
+Evaluación 4 · Aplicación API RESTful
+Raúl Felipe Infante Guzmán
+INACAP, sede Santiago Centro
+Programación Back End · TI3041
+Docente Sebastián Pizarro Álvarez
+Sección y fecha de entrega pendientes de confirmación.
+
+# 2. Introducción
+Los hogares necesitan relacionar el uso de sus artefactos con el consumo eléctrico y entender cómo las condiciones del suministro afectan una estimación de costo. Voltify organiza artefactos, kWh y metas para usuarios residenciales. El proyecto se vincula con el ODS 7, en particular con el uso eficiente de la energía.
+
+El objetivo general es consultar tarifas trazables y exponer recursos de Voltify mediante una API privada. Los objetivos específicos son preservar el historial, validar el suministro, estimar por período y proteger cada operación mediante autenticación y autorización. La primera edición tarifaria cubre seis combinaciones verificadas para noviembre de 2026.
+
+# 3. Requerimientos
+El sistema registra artefactos, conserva sus consumos, gestiona metas y permite consultar una estimación por suministro. La API privada admite CRUD de artefactos y lectura de consumos. El catálogo público informa sus condiciones de aplicación y fuentes.
+
+MySQL asegura persistencia y restricciones relacionales. La conexión tarifaria emplea HTTPS y un tiempo de espera finito. El Worker empaqueta los datos y prepara un índice antes de atender solicitudes. Las operaciones de inventario y lectura en kWh se mantienen disponibles durante fallos tarifarios.
+
+# 4. Arquitectura
+Navegador → rutas Django → vistas y formularios → ORM → MySQL.
+Cliente REST → router DRF → autenticación JWT y permisos → serializers → ORM → MySQL.
+Django → HTTPS GET → Cloudflare Worker → catálogo versionado de pliegos.
+
+El registro y la configuración consultan la cobertura. El estimador resuelve por mes, valida los cargos y solo al completar todos los períodos guarda el resultado. El Worker publica información tarifaria sin recibir cuentas, domicilios ni consumos de usuarios.
+
+# 5. Arquitectura MVT
+Los modelos representan perfiles, inventario, consumos, metas e historial. Las vistas coordinan autenticación, formularios, persistencia y contexto. Los templates existentes conservan la navegación de Voltify. El registro y la configuración incorporan la selección dependiente del suministro.
+
+Una edición de perfil verifica la sesión, valida Región, Comuna y Distribuidora, y guarda la relación dentro de una transacción. Django vuelve a validar la selección recibida, incluso si se altera el formulario. El navegador usa JavaScript para filtrar las opciones visibles.
+
+# 6. Base de datos
+El perfil contiene relaciones a comuna y distribuidora. Cada artefacto referencia a un perfil y puede tener categoría. Un consumo referencia a su propietario y conserva la identidad histórica de su artefacto. Al eliminar un artefacto, su FK queda nula y las señales preservan el historial y la retención.
+
+La migración 0015 crea EstimacionTarifaria, relacionada con Usuario por FK. Un JSON contiene el desglose por período, condiciones, unidades, fuente y edición. Se conservaron las relaciones de la tabla tarifa anterior y campos legados para mantener auditoría y compatibilidad.
+
+# 7. Seguridad
+El sitio conserva sesiones, validación de contraseñas, límite de intentos de login y CSRF. POST /api/v1/token/ requiere sesión Django autenticada y CSRF. El JWT dura cinco minutos y se renueva mediante la sesión web. Cambiar la contraseña invalida tokens anteriores.
+
+DRF consulta permisos vigentes del modelo por operación. El filtro de propietario se deriva del nombre de la cuenta y la relación existente con el perfil. Las cuentas administrativas requieren los permisos correspondientes. El Worker admite únicamente lectura de información pública.
+
+# 8. Django REST Framework
+El entorno original declaraba Django 4.1.3. ES4 se validó con Python 3.12.14, Django 5.2.19, DRF 3.17.2, PyJWT 2.15.1 y mysqlclient 2.3.0. El router registra los recursos y la configuración global exige autenticación y usa el renderer JSON.
+
+# 9. Integración externa
+La API de tarifas Voltify ES4 es un Worker de solo lectura desarrollado por el proyecto. Obtiene sus datos de pliegos de Grupo Saesa, Enel Distribución Chile y CGE. El contrato y la cobertura están en tarifas_worker/README.md. URL base verificada https://voltify-backend-tarifas-es4.tarifas-worker.workers.dev.
+
+Django envía GET /v1/tarifas con identificadores de territorio, distribuidora, mes, opción, red, ETR, FET y sector cuando corresponda. Usa Accept application/json y User-Agent Voltify/1.0. La comprobación comprende coincidencia de condiciones, vigencia, unidades, componentes y procedencia.
+
+El cargo fijo se aplica una vez al suministro en cada mes completo y se prorratea por días en períodos parciales. Los cargos variables se multiplican por los kWh observados en ese mes. El resultado es una estimación a partir de los consumos registrados.
+
+# 10. Serializers
+ArtefactoSerializer expone ID, nombre, categoría, marca, modelo, potencia, monitoreo y fecha de registro. Valida potencia positiva y categoría existente. ID, monitoreo y fecha son de lectura. La vista asigna el propietario.
+
+ConsumoSerializer expone ID, identidad histórica de artefacto, kWh y fecha, con acceso de lectura. EstimacionSerializer valida fechas y condiciones para períodos de hasta doce meses calendario.
+
+# 11. API REST
+/api/v1/artefactos/ admite GET y POST. /api/v1/artefactos/{id}/ admite GET, PUT, PATCH y DELETE. /api/v1/consumos/ y su detalle admiten GET. /api/v1/estimaciones/ admite POST y su detalle admite GET de un cálculo anterior. /api/v1/token/ emite tokens desde una sesión activa.
+
+# 12. JSON y estados HTTP
+Los serializers convierten modelos en representaciones JSON y validan datos entrantes. Los decimales tarifarios se guardan como cadenas. 200 indica lectura o edición, 201 creación, 204 eliminación, 400 datos inválidos, 401 autenticación Bearer requerida o inválida, 403 permiso insuficiente y 404 recurso ausente. 422 informa problemas de condiciones o cobertura y 503 identifica la imposibilidad de consultar al proveedor.
+
+# 13. Pruebas
+Se probó CRUD, propiedad, expiración de JWT, permisos de grupo y retención con bases aisladas. Las pruebas del Worker contrastaron cargos contra los originales y verificaron la consulta por suministro, requisitos de condiciones y ausencia de históricos. MySQL 8.4.9 aplicó la migración en una instalación vacía y en una copia del respaldo.
+
+La prueba aislada de caída del proveedor introdujo valores locales deliberadamente distintos y verificó un 503 sin crear una estimación. Se comprobó acceso HTTPS público con curl y desde Django. La evidencia indica los resultados y los límites de las verificaciones.
+
+# 14. Uso de inteligencia artificial
+Codex ayudó a revisar el repositorio, separar servicios, implementar la API y preparar las pruebas. El registro cronológico identifica encargos reales, decisiones, correcciones y verificación. Se conservaron los pliegos y los hashes para verificar la interpretación. El borrador de reflexión requiere revisión y autoría final del estudiante.
+
+# 15. Conclusiones y mejoras
+Voltify incorpora CRUD con JWT, estimaciones trazables por mes y un catálogo preparado para ejecución independiente. El trabajo dejó visibles las restricciones derivadas de los pliegos y conservó los consumos previos. Queda ampliar cobertura histórica e integrar el cálculo de Configuración y API en los agregados del dashboard, metas y reportes.
+
+# 16. Anexos
+El directorio entregables_es4 reúne la matriz, guiones, prompts y evidencias ejecutadas. tarifas_worker/origen/MANIFIESTO.txt identifica documentos, URL, hashes y cobertura. Los recorridos de arquitectura están en la sección 4. Las pruebas automatizadas se encuentran en consumos/test_api_es4.py y tarifas_worker/test.mjs.

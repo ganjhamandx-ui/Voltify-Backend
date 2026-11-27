@@ -1,0 +1,3 @@
+*.pdf binary
+*.zip binary
+requirements.txt text eol=lf

@@ -1,0 +1,2473 @@
+{
+  "version": "2026-11-27.1",
+  "fuentes": [
+    {
+      "id": "edelaysen-2026-11",
+      "emisor": "Edelaysen",
+      "titulo": "2026.11 Suministro Regulado Edelaysen.xlsx",
+      "url": "https://webserver-websaesa-prd.lfr.cloud/documents/37727/10411315/2026.11.zip/1a7851e8-9c4e-c67b-ff67-160f44c73810?t=1793195198468",
+      "hoja": "Pub. PDF",
+      "sha256": "e47160a2ebf28e20007490019bf5d1547f229bca09d26c86e1495ef6822ffc08",
+      "obtenido": "2026-11-27",
+      "revisado": "2026-11-27"
+    },
+    {
+      "id": "saesa-2026-11",
+      "emisor": "Saesa",
+      "titulo": "2026.11 Suministro Regulado Saesa.xlsx",
+      "url": "https://webserver-websaesa-prd.lfr.cloud/documents/37727/10411315/2026.11.zip/1a7851e8-9c4e-c67b-ff67-160f44c73810?t=1793195198468",
+      "hoja": "Pub. PDF",
+      "sha256": "e47160a2ebf28e20007490019bf5d1547f229bca09d26c86e1495ef6822ffc08",
+      "obtenido": "2026-11-27",
+      "revisado": "2026-11-27"
+    },
+    {
+      "id": "frontel-2026-11",
+      "emisor": "Frontel",
+      "titulo": "2026.11 Suministro Regulado Frontel.xlsx",
+      "url": "https://webserver-websaesa-prd.lfr.cloud/documents/37727/10411315/2026.11.zip/1a7851e8-9c4e-c67b-ff67-160f44c73810?t=1793195198468",
+      "hoja": "Pub. PDF",
+      "sha256": "e47160a2ebf28e20007490019bf5d1547f229bca09d26c86e1495ef6822ffc08",
+      "obtenido": "2026-11-27",
+      "revisado": "2026-11-27"
+    },
+    {
+      "id": "luz-osorno-2026-11",
+      "emisor": "Luz Osorno",
+      "titulo": "2026.11 Suministro Regulado Luz Osorno.xlsx",
+      "url": "https://webserver-websaesa-prd.lfr.cloud/documents/37727/10411315/2026.11.zip/1a7851e8-9c4e-c67b-ff67-160f44c73810?t=1793195198468",
+      "hoja": "Pub-PDF",
+      "sha256": "e47160a2ebf28e20007490019bf5d1547f229bca09d26c86e1495ef6822ffc08",
+      "obtenido": "2026-11-27",
+      "revisado": "2026-11-27"
+    },
+    {
+      "id": "enel-2026-11",
+      "emisor": "Enel Distribución Chile",
+      "titulo": "Tarifas de Suministro Eléctrico, noviembre de 2026",
+      "url": "https://www.enel.cl/content/dam/enel-cl/es/personas/informacion-de-utilidad/tarifas-y-reglamentos/tarifas/tarifas-reguladas/2026/Enel%20Distribuci%C3%B3n%20Chile%20SA._Tarifas%20Suministro%20El%C3%A9ctrico%208T_%20VAD%205T%20Noviembre%20de%202026.pdf",
+      "hoja": "Página 1",
+      "sha256": "35e6d1501d88df20bbbbb95b2382612d8432e449b96054ae66f67085ca45808e",
+      "obtenido": "2026-11-27",
+      "revisado": "2026-11-27"
+    },
+    {
+      "id": "cge-2026-11",
+      "emisor": "CGE Distribución",
+      "titulo": "Tarifas de Suministro Eléctrico, noviembre de 2026",
+      "url": "https://legales.elmostrador.cl/c_avisos/imagenes/Tarifas%20de%20Suministro%20El%C3%A9ctrico%20vigentes%20a%20partir%20del%201%20de%20noviembre%202026.pdf",
+      "hoja": "Páginas 1 y 3",
+      "sha256": "41121e797263ac41aae1ddff89d85777d3752adf33bbf900ff02f6e94630d007",
+      "obtenido": "2026-11-27",
+      "revisado": "2026-11-27"
+    }
+  ],
+  "tarifas": [
+    {
+      "id": "edelaysen-chile-chico-bt1-aereo-etr1-fet1-2026-11",
+      "region": "aysen",
+      "region_nombre": "Aysén",
+      "comuna": "chile-chico",
+      "comuna_nombre": "Chile Chico",
+      "distribuidora": "edelaysen",
+      "distribuidora_nombre": "Edelaysen",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 1,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 1: Usuarios que registren un consumo promedio mensual menor o igual a 200 kWh en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "edelaysen-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "I10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "I12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "172.888",
+          "celda": "I14",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "39.411",
+          "celda": "I15",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "74.616",
+          "celda": "I16",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 1"
+        }
+      ]
+    },
+    {
+      "id": "edelaysen-chile-chico-bt1-aereo-etr2-fet1-2026-11",
+      "region": "aysen",
+      "region_nombre": "Aysén",
+      "comuna": "chile-chico",
+      "comuna_nombre": "Chile Chico",
+      "distribuidora": "edelaysen",
+      "distribuidora_nombre": "Edelaysen",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 2,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 2: Usuarios que registren un consumo promedio mensual mayor a 200 y menor o igual a 210 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "edelaysen-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "I10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "I12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "172.888",
+          "celda": "I14",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "39.411",
+          "celda": "I15",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "74.616",
+          "celda": "I17",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 2"
+        }
+      ]
+    },
+    {
+      "id": "edelaysen-chile-chico-bt1-aereo-etr3-fet1-2026-11",
+      "region": "aysen",
+      "region_nombre": "Aysén",
+      "comuna": "chile-chico",
+      "comuna_nombre": "Chile Chico",
+      "distribuidora": "edelaysen",
+      "distribuidora_nombre": "Edelaysen",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 3,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 3: Usuarios que registren un consumo promedio mensual mayor a 210 y menor o igual a 220 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "edelaysen-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "I10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "I12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "172.888",
+          "celda": "I14",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "39.411",
+          "celda": "I15",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "74.616",
+          "celda": "I18",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 3"
+        }
+      ]
+    },
+    {
+      "id": "edelaysen-chile-chico-bt1-aereo-etr4-fet1-2026-11",
+      "region": "aysen",
+      "region_nombre": "Aysén",
+      "comuna": "chile-chico",
+      "comuna_nombre": "Chile Chico",
+      "distribuidora": "edelaysen",
+      "distribuidora_nombre": "Edelaysen",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 4,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 4: Usuarios que registren un consumo promedio mensual mayor a 220 y menor o igual a 230 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "edelaysen-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "I10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "I12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "172.888",
+          "celda": "I14",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "39.411",
+          "celda": "I15",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "74.616",
+          "celda": "I19",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 4"
+        }
+      ]
+    },
+    {
+      "id": "edelaysen-chile-chico-bt1-aereo-etr5-fet1-2026-11",
+      "region": "aysen",
+      "region_nombre": "Aysén",
+      "comuna": "chile-chico",
+      "comuna_nombre": "Chile Chico",
+      "distribuidora": "edelaysen",
+      "distribuidora_nombre": "Edelaysen",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 5,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 5: Usuarios que registren un consumo promedio mensual mayor a 230 y menor o igual a 240 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "edelaysen-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "I10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "I12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "172.888",
+          "celda": "I14",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "39.411",
+          "celda": "I15",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "74.616",
+          "celda": "I20",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 5"
+        }
+      ]
+    },
+    {
+      "id": "edelaysen-chile-chico-bt1-aereo-etr6-fet1-2026-11",
+      "region": "aysen",
+      "region_nombre": "Aysén",
+      "comuna": "chile-chico",
+      "comuna_nombre": "Chile Chico",
+      "distribuidora": "edelaysen",
+      "distribuidora_nombre": "Edelaysen",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 6,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 6: Usuarios que registren un consumo promedio mensual mayor o igual 240  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "edelaysen-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "I10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "I12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "172.888",
+          "celda": "I14",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "39.411",
+          "celda": "I15",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "74.616",
+          "celda": "I21",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 6"
+        }
+      ]
+    },
+    {
+      "id": "saesa-ancud-bt1-aereo-etr1-fet1-2026-11",
+      "region": "los-lagos",
+      "region_nombre": "Los Lagos",
+      "comuna": "ancud",
+      "comuna_nombre": "Ancud",
+      "distribuidora": "saesa",
+      "distribuidora_nombre": "Saesa",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 1,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 1: Usuarios que registren un consumo promedio mensual menor o igual a 200 kWh en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "saesa-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1246.485",
+        "celda": "E14",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E16",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "130.470",
+          "celda": "E19",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "30.883",
+          "celda": "E20",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.335",
+          "celda": "E17",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "58.395",
+          "celda": "E21",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 1"
+        }
+      ]
+    },
+    {
+      "id": "saesa-ancud-bt1-aereo-etr2-fet1-2026-11",
+      "region": "los-lagos",
+      "region_nombre": "Los Lagos",
+      "comuna": "ancud",
+      "comuna_nombre": "Ancud",
+      "distribuidora": "saesa",
+      "distribuidora_nombre": "Saesa",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 2,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 2: Usuarios que registren un consumo promedio mensual mayor a 200 y menor o igual a 210 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "saesa-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1246.485",
+        "celda": "E14",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E16",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "130.470",
+          "celda": "E19",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "30.883",
+          "celda": "E20",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.335",
+          "celda": "E17",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "58.395",
+          "celda": "E22",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 2"
+        }
+      ]
+    },
+    {
+      "id": "saesa-ancud-bt1-aereo-etr3-fet1-2026-11",
+      "region": "los-lagos",
+      "region_nombre": "Los Lagos",
+      "comuna": "ancud",
+      "comuna_nombre": "Ancud",
+      "distribuidora": "saesa",
+      "distribuidora_nombre": "Saesa",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 3,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 3: Usuarios que registren un consumo promedio mensual mayor a 210 y menor o igual a 220 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "saesa-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1246.485",
+        "celda": "E14",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E16",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "130.470",
+          "celda": "E19",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "30.883",
+          "celda": "E20",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.335",
+          "celda": "E17",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "58.395",
+          "celda": "E23",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 3"
+        }
+      ]
+    },
+    {
+      "id": "saesa-ancud-bt1-aereo-etr4-fet1-2026-11",
+      "region": "los-lagos",
+      "region_nombre": "Los Lagos",
+      "comuna": "ancud",
+      "comuna_nombre": "Ancud",
+      "distribuidora": "saesa",
+      "distribuidora_nombre": "Saesa",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 4,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 4: Usuarios que registren un consumo promedio mensual mayor a 220 y menor o igual a 230 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "saesa-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1246.485",
+        "celda": "E14",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E16",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "130.470",
+          "celda": "E19",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "30.883",
+          "celda": "E20",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.335",
+          "celda": "E17",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "58.395",
+          "celda": "E24",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 4"
+        }
+      ]
+    },
+    {
+      "id": "saesa-ancud-bt1-aereo-etr5-fet1-2026-11",
+      "region": "los-lagos",
+      "region_nombre": "Los Lagos",
+      "comuna": "ancud",
+      "comuna_nombre": "Ancud",
+      "distribuidora": "saesa",
+      "distribuidora_nombre": "Saesa",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 5,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 5: Usuarios que registren un consumo promedio mensual mayor a 230 y menor o igual a 240 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "saesa-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1246.485",
+        "celda": "E14",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E16",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "130.470",
+          "celda": "E19",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "30.883",
+          "celda": "E20",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.335",
+          "celda": "E17",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "58.395",
+          "celda": "E25",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 5"
+        }
+      ]
+    },
+    {
+      "id": "saesa-ancud-bt1-aereo-etr6-fet1-2026-11",
+      "region": "los-lagos",
+      "region_nombre": "Los Lagos",
+      "comuna": "ancud",
+      "comuna_nombre": "Ancud",
+      "distribuidora": "saesa",
+      "distribuidora_nombre": "Saesa",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 6,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 6: Usuarios que registren un consumo promedio mensual mayor o igual 240  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "saesa-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1246.485",
+        "celda": "E14",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E16",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "130.470",
+          "celda": "E19",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "30.883",
+          "celda": "E20",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.335",
+          "celda": "E17",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "58.395",
+          "celda": "E26",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 6"
+        }
+      ]
+    },
+    {
+      "id": "frontel-alto-bio-bio-bt1-aereo-etr1-fet1-2026-11",
+      "region": "biobio",
+      "region_nombre": "Biobío",
+      "comuna": "alto-bio-bio",
+      "comuna_nombre": "Alto Bío Bío",
+      "distribuidora": "frontel",
+      "distribuidora_nombre": "Frontel",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 1,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 1: Usuarios que registren un consumo promedio mensual menor o igual a 200 kWh en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "frontel-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "E10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "97.176",
+          "celda": "E15",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "23.949",
+          "celda": "E16",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.512",
+          "celda": "E13",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "99.287",
+          "celda": "E17",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 1"
+        }
+      ]
+    },
+    {
+      "id": "frontel-alto-bio-bio-bt1-aereo-etr2-fet1-2026-11",
+      "region": "biobio",
+      "region_nombre": "Biobío",
+      "comuna": "alto-bio-bio",
+      "comuna_nombre": "Alto Bío Bío",
+      "distribuidora": "frontel",
+      "distribuidora_nombre": "Frontel",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 2,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 2: Usuarios que registren un consumo promedio mensual mayor a 200 y menor o igual a 210 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "frontel-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "E10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "97.176",
+          "celda": "E15",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "23.949",
+          "celda": "E16",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.512",
+          "celda": "E13",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "99.287",
+          "celda": "E18",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 2"
+        }
+      ]
+    },
+    {
+      "id": "frontel-alto-bio-bio-bt1-aereo-etr3-fet1-2026-11",
+      "region": "biobio",
+      "region_nombre": "Biobío",
+      "comuna": "alto-bio-bio",
+      "comuna_nombre": "Alto Bío Bío",
+      "distribuidora": "frontel",
+      "distribuidora_nombre": "Frontel",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 3,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 3: Usuarios que registren un consumo promedio mensual mayor a 210 y menor o igual a 220 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "frontel-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "E10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "97.176",
+          "celda": "E15",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "23.949",
+          "celda": "E16",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.512",
+          "celda": "E13",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "99.287",
+          "celda": "E19",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 3"
+        }
+      ]
+    },
+    {
+      "id": "frontel-alto-bio-bio-bt1-aereo-etr4-fet1-2026-11",
+      "region": "biobio",
+      "region_nombre": "Biobío",
+      "comuna": "alto-bio-bio",
+      "comuna_nombre": "Alto Bío Bío",
+      "distribuidora": "frontel",
+      "distribuidora_nombre": "Frontel",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 4,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 4: Usuarios que registren un consumo promedio mensual mayor a 220 y menor o igual a 230 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "frontel-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "E10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "97.176",
+          "celda": "E15",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "23.949",
+          "celda": "E16",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.512",
+          "celda": "E13",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "99.287",
+          "celda": "E20",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 4"
+        }
+      ]
+    },
+    {
+      "id": "frontel-alto-bio-bio-bt1-aereo-etr5-fet1-2026-11",
+      "region": "biobio",
+      "region_nombre": "Biobío",
+      "comuna": "alto-bio-bio",
+      "comuna_nombre": "Alto Bío Bío",
+      "distribuidora": "frontel",
+      "distribuidora_nombre": "Frontel",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 5,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 5: Usuarios que registren un consumo promedio mensual mayor a 230 y menor o igual a 240 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "frontel-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "E10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "97.176",
+          "celda": "E15",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "23.949",
+          "celda": "E16",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.512",
+          "celda": "E13",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "99.287",
+          "celda": "E21",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 5"
+        }
+      ]
+    },
+    {
+      "id": "frontel-alto-bio-bio-bt1-aereo-etr6-fet1-2026-11",
+      "region": "biobio",
+      "region_nombre": "Biobío",
+      "comuna": "alto-bio-bio",
+      "comuna_nombre": "Alto Bío Bío",
+      "distribuidora": "frontel",
+      "distribuidora_nombre": "Frontel",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 6,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 6: Usuarios que registren un consumo promedio mensual mayor o igual 240  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "frontel-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "E10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "97.176",
+          "celda": "E15",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "23.949",
+          "celda": "E16",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.512",
+          "celda": "E13",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "99.287",
+          "celda": "E22",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 6"
+        }
+      ]
+    },
+    {
+      "id": "luz-osorno-frutillar-bt1-aereo-etr1-fet1-2026-11",
+      "region": "los-lagos",
+      "region_nombre": "Los Lagos",
+      "comuna": "frutillar",
+      "comuna_nombre": "Frutillar",
+      "distribuidora": "luz-osorno",
+      "distribuidora_nombre": "Luz Osorno",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 1,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 1: Usuarios que registren un consumo promedio mensual menor o igual a 200 kWh en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "luz-osorno-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "E10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "114.598",
+          "celda": "E15",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "22.644",
+          "celda": "E16",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.335",
+          "celda": "E13",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "89.887",
+          "celda": "E17",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 1"
+        }
+      ]
+    },
+    {
+      "id": "luz-osorno-frutillar-bt1-aereo-etr2-fet1-2026-11",
+      "region": "los-lagos",
+      "region_nombre": "Los Lagos",
+      "comuna": "frutillar",
+      "comuna_nombre": "Frutillar",
+      "distribuidora": "luz-osorno",
+      "distribuidora_nombre": "Luz Osorno",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 2,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 2: Usuarios que registren un consumo promedio mensual mayor a 200 y menor o igual a 210 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "luz-osorno-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "E10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "114.598",
+          "celda": "E15",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "22.644",
+          "celda": "E16",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.335",
+          "celda": "E13",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "89.887",
+          "celda": "E18",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 2"
+        }
+      ]
+    },
+    {
+      "id": "luz-osorno-frutillar-bt1-aereo-etr3-fet1-2026-11",
+      "region": "los-lagos",
+      "region_nombre": "Los Lagos",
+      "comuna": "frutillar",
+      "comuna_nombre": "Frutillar",
+      "distribuidora": "luz-osorno",
+      "distribuidora_nombre": "Luz Osorno",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 3,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 3: Usuarios que registren un consumo promedio mensual mayor a 210 y menor o igual a 220 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "luz-osorno-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "E10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "114.598",
+          "celda": "E15",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "22.644",
+          "celda": "E16",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.335",
+          "celda": "E13",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "89.887",
+          "celda": "E19",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 3"
+        }
+      ]
+    },
+    {
+      "id": "luz-osorno-frutillar-bt1-aereo-etr4-fet1-2026-11",
+      "region": "los-lagos",
+      "region_nombre": "Los Lagos",
+      "comuna": "frutillar",
+      "comuna_nombre": "Frutillar",
+      "distribuidora": "luz-osorno",
+      "distribuidora_nombre": "Luz Osorno",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 4,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 4: Usuarios que registren un consumo promedio mensual mayor a 220 y menor o igual a 230 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "luz-osorno-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "E10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "114.598",
+          "celda": "E15",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "22.644",
+          "celda": "E16",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.335",
+          "celda": "E13",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "89.887",
+          "celda": "E20",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 4"
+        }
+      ]
+    },
+    {
+      "id": "luz-osorno-frutillar-bt1-aereo-etr5-fet1-2026-11",
+      "region": "los-lagos",
+      "region_nombre": "Los Lagos",
+      "comuna": "frutillar",
+      "comuna_nombre": "Frutillar",
+      "distribuidora": "luz-osorno",
+      "distribuidora_nombre": "Luz Osorno",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 5,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 5: Usuarios que registren un consumo promedio mensual mayor a 230 y menor o igual a 240 kWh  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "luz-osorno-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "E10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "114.598",
+          "celda": "E15",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "22.644",
+          "celda": "E16",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.335",
+          "celda": "E13",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "89.887",
+          "celda": "E21",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 5"
+        }
+      ]
+    },
+    {
+      "id": "luz-osorno-frutillar-bt1-aereo-etr6-fet1-2026-11",
+      "region": "los-lagos",
+      "region_nombre": "Los Lagos",
+      "comuna": "frutillar",
+      "comuna_nombre": "Frutillar",
+      "distribuidora": "luz-osorno",
+      "distribuidora_nombre": "Luz Osorno",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 6,
+      "fet": 1,
+      "condicion": "Tramo factor ETR 6: Usuarios que registren un consumo promedio mensual mayor o igual 240  en el año calendario anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "luz-osorno-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "impuesto": "con_iva",
+        "unidad": "CLP/mes",
+        "valor": "1319.135",
+        "celda": "E10",
+        "concepto": "Administración del servicio (Cargo fijo mensual)"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "impuesto": "exento",
+          "unidad": "CLP/kWh",
+          "valor": "0.855",
+          "celda": "E12",
+          "concepto": "Cargo por servicio público (Exento de IVA)"
+        },
+        {
+          "clave": "energia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "114.598",
+          "celda": "E15",
+          "concepto": "Cargo por energía"
+        },
+        {
+          "clave": "compras_potencia",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "22.644",
+          "celda": "E16",
+          "concepto": "Cargo por compras de potencia"
+        },
+        {
+          "clave": "transporte",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "31.335",
+          "celda": "E13",
+          "concepto": "Cargo por uso del sistema de transmisión"
+        },
+        {
+          "clave": "distribucion_etr",
+          "impuesto": "con_iva",
+          "unidad": "CLP/kWh",
+          "valor": "89.887",
+          "celda": "E22",
+          "concepto": "Cargo por potencia en su componente de distribución tramo factor ETR 6"
+        }
+      ]
+    },
+    {
+      "id": "enel-distribucion-chile-cerrillos-bt1-etr1-fet1-2026-11",
+      "region": "metropolitana",
+      "region_nombre": "Metropolitana",
+      "comuna": "cerrillos",
+      "comuna_nombre": "Cerrillos",
+      "distribuidora": "enel-distribucion-chile",
+      "distribuidora_nombre": "Enel Distribución Chile",
+      "opcion": "BT1",
+      "red": "BT_AA",
+      "tramo": 1,
+      "fet": 1,
+      "condicion": "ETR 1 según promedio del año anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "enel-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "valor": "734.640",
+        "concepto": "Cargo fijo mensual",
+        "unidad": "CLP/mes",
+        "impuesto": "con_iva",
+        "celda": "p. 1 Cerrillos, cargo fijo"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "valor": "0.855",
+          "concepto": "Cargo por servicio público",
+          "unidad": "CLP/kWh",
+          "impuesto": "exento",
+          "celda": "p. 1 Cerrillos, servicio público, exento"
+        },
+        {
+          "clave": "transporte",
+          "valor": "20.489",
+          "concepto": "Transporte de electricidad",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, subtotal (2)"
+        },
+        {
+          "clave": "energia",
+          "valor": "162.041",
+          "concepto": "Cargo por energía",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (3)"
+        },
+        {
+          "clave": "compras_potencia",
+          "valor": "29.843",
+          "concepto": "Cargo por compras de potencia",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (4)"
+        },
+        {
+          "clave": "distribucion_etr",
+          "valor": "24.411",
+          "concepto": "Potencia base en distribución",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (5), BT_AA T1"
+        }
+      ]
+    },
+    {
+      "id": "enel-distribucion-chile-cerrillos-bt1-etr2-fet1-2026-11",
+      "region": "metropolitana",
+      "region_nombre": "Metropolitana",
+      "comuna": "cerrillos",
+      "comuna_nombre": "Cerrillos",
+      "distribuidora": "enel-distribucion-chile",
+      "distribuidora_nombre": "Enel Distribución Chile",
+      "opcion": "BT1",
+      "red": "BT_AA",
+      "tramo": 2,
+      "fet": 1,
+      "condicion": "ETR 2 según promedio del año anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "enel-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "valor": "734.640",
+        "concepto": "Cargo fijo mensual",
+        "unidad": "CLP/mes",
+        "impuesto": "con_iva",
+        "celda": "p. 1 Cerrillos, cargo fijo"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "valor": "0.855",
+          "concepto": "Cargo por servicio público",
+          "unidad": "CLP/kWh",
+          "impuesto": "exento",
+          "celda": "p. 1 Cerrillos, servicio público, exento"
+        },
+        {
+          "clave": "transporte",
+          "valor": "20.489",
+          "concepto": "Transporte de electricidad",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, subtotal (2)"
+        },
+        {
+          "clave": "energia",
+          "valor": "162.041",
+          "concepto": "Cargo por energía",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (3)"
+        },
+        {
+          "clave": "compras_potencia",
+          "valor": "29.843",
+          "concepto": "Cargo por compras de potencia",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (4)"
+        },
+        {
+          "clave": "distribucion_etr",
+          "valor": "25.598",
+          "concepto": "Potencia base en distribución",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (5), BT_AA T2"
+        }
+      ]
+    },
+    {
+      "id": "enel-distribucion-chile-cerrillos-bt1-etr3-fet1-2026-11",
+      "region": "metropolitana",
+      "region_nombre": "Metropolitana",
+      "comuna": "cerrillos",
+      "comuna_nombre": "Cerrillos",
+      "distribuidora": "enel-distribucion-chile",
+      "distribuidora_nombre": "Enel Distribución Chile",
+      "opcion": "BT1",
+      "red": "BT_AA",
+      "tramo": 3,
+      "fet": 1,
+      "condicion": "ETR 3 según promedio del año anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "enel-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "valor": "734.640",
+        "concepto": "Cargo fijo mensual",
+        "unidad": "CLP/mes",
+        "impuesto": "con_iva",
+        "celda": "p. 1 Cerrillos, cargo fijo"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "valor": "0.855",
+          "concepto": "Cargo por servicio público",
+          "unidad": "CLP/kWh",
+          "impuesto": "exento",
+          "celda": "p. 1 Cerrillos, servicio público, exento"
+        },
+        {
+          "clave": "transporte",
+          "valor": "20.489",
+          "concepto": "Transporte de electricidad",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, subtotal (2)"
+        },
+        {
+          "clave": "energia",
+          "valor": "162.041",
+          "concepto": "Cargo por energía",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (3)"
+        },
+        {
+          "clave": "compras_potencia",
+          "valor": "29.843",
+          "concepto": "Cargo por compras de potencia",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (4)"
+        },
+        {
+          "clave": "distribucion_etr",
+          "valor": "26.785",
+          "concepto": "Potencia base en distribución",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (5), BT_AA T3"
+        }
+      ]
+    },
+    {
+      "id": "enel-distribucion-chile-cerrillos-bt1-etr4-fet1-2026-11",
+      "region": "metropolitana",
+      "region_nombre": "Metropolitana",
+      "comuna": "cerrillos",
+      "comuna_nombre": "Cerrillos",
+      "distribuidora": "enel-distribucion-chile",
+      "distribuidora_nombre": "Enel Distribución Chile",
+      "opcion": "BT1",
+      "red": "BT_AA",
+      "tramo": 4,
+      "fet": 1,
+      "condicion": "ETR 4 según promedio del año anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "enel-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "valor": "734.640",
+        "concepto": "Cargo fijo mensual",
+        "unidad": "CLP/mes",
+        "impuesto": "con_iva",
+        "celda": "p. 1 Cerrillos, cargo fijo"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "valor": "0.855",
+          "concepto": "Cargo por servicio público",
+          "unidad": "CLP/kWh",
+          "impuesto": "exento",
+          "celda": "p. 1 Cerrillos, servicio público, exento"
+        },
+        {
+          "clave": "transporte",
+          "valor": "20.489",
+          "concepto": "Transporte de electricidad",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, subtotal (2)"
+        },
+        {
+          "clave": "energia",
+          "valor": "162.041",
+          "concepto": "Cargo por energía",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (3)"
+        },
+        {
+          "clave": "compras_potencia",
+          "valor": "29.843",
+          "concepto": "Cargo por compras de potencia",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (4)"
+        },
+        {
+          "clave": "distribucion_etr",
+          "valor": "27.972",
+          "concepto": "Potencia base en distribución",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (5), BT_AA T4"
+        }
+      ]
+    },
+    {
+      "id": "enel-distribucion-chile-cerrillos-bt1-etr5-fet1-2026-11",
+      "region": "metropolitana",
+      "region_nombre": "Metropolitana",
+      "comuna": "cerrillos",
+      "comuna_nombre": "Cerrillos",
+      "distribuidora": "enel-distribucion-chile",
+      "distribuidora_nombre": "Enel Distribución Chile",
+      "opcion": "BT1",
+      "red": "BT_AA",
+      "tramo": 5,
+      "fet": 1,
+      "condicion": "ETR 5 según promedio del año anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "enel-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "valor": "734.640",
+        "concepto": "Cargo fijo mensual",
+        "unidad": "CLP/mes",
+        "impuesto": "con_iva",
+        "celda": "p. 1 Cerrillos, cargo fijo"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "valor": "0.855",
+          "concepto": "Cargo por servicio público",
+          "unidad": "CLP/kWh",
+          "impuesto": "exento",
+          "celda": "p. 1 Cerrillos, servicio público, exento"
+        },
+        {
+          "clave": "transporte",
+          "valor": "20.489",
+          "concepto": "Transporte de electricidad",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, subtotal (2)"
+        },
+        {
+          "clave": "energia",
+          "valor": "162.041",
+          "concepto": "Cargo por energía",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (3)"
+        },
+        {
+          "clave": "compras_potencia",
+          "valor": "29.843",
+          "concepto": "Cargo por compras de potencia",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (4)"
+        },
+        {
+          "clave": "distribucion_etr",
+          "valor": "29.159",
+          "concepto": "Potencia base en distribución",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (5), BT_AA T5"
+        }
+      ]
+    },
+    {
+      "id": "enel-distribucion-chile-cerrillos-bt1-etr6-fet1-2026-11",
+      "region": "metropolitana",
+      "region_nombre": "Metropolitana",
+      "comuna": "cerrillos",
+      "comuna_nombre": "Cerrillos",
+      "distribuidora": "enel-distribucion-chile",
+      "distribuidora_nombre": "Enel Distribución Chile",
+      "opcion": "BT1",
+      "red": "BT_AA",
+      "tramo": 6,
+      "fet": 1,
+      "condicion": "ETR 6 según promedio del año anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "enel-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "valor": "734.640",
+        "concepto": "Cargo fijo mensual",
+        "unidad": "CLP/mes",
+        "impuesto": "con_iva",
+        "celda": "p. 1 Cerrillos, cargo fijo"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "valor": "0.855",
+          "concepto": "Cargo por servicio público",
+          "unidad": "CLP/kWh",
+          "impuesto": "exento",
+          "celda": "p. 1 Cerrillos, servicio público, exento"
+        },
+        {
+          "clave": "transporte",
+          "valor": "20.489",
+          "concepto": "Transporte de electricidad",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, subtotal (2)"
+        },
+        {
+          "clave": "energia",
+          "valor": "162.041",
+          "concepto": "Cargo por energía",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (3)"
+        },
+        {
+          "clave": "compras_potencia",
+          "valor": "29.843",
+          "concepto": "Cargo por compras de potencia",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (4)"
+        },
+        {
+          "clave": "distribucion_etr",
+          "valor": "30.346",
+          "concepto": "Potencia base en distribución",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Cerrillos, cargo (5), BT_AA T6"
+        }
+      ]
+    },
+    {
+      "id": "cge-distribucion-alhue-bt1-etr1-fet1-2026-11",
+      "region": "metropolitana",
+      "region_nombre": "Metropolitana",
+      "comuna": "alhue",
+      "comuna_nombre": "Alhué",
+      "distribuidora": "cge-distribucion",
+      "distribuidora_nombre": "CGE Distribución",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 1,
+      "fet": 1,
+      "condicion": "ETR 1 según promedio del año anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "cge-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "valor": "1075.36",
+        "concepto": "Cargo fijo mensual",
+        "unidad": "CLP/mes",
+        "impuesto": "con_iva",
+        "celda": "p. 1 Alhué STxE-6-A"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "valor": "0.855",
+          "concepto": "Cargo por servicio público",
+          "unidad": "CLP/kWh",
+          "impuesto": "exento",
+          "celda": "p. 1 Alhué, columna 1 del cargo público"
+        },
+        {
+          "clave": "transporte",
+          "valor": "31.512",
+          "concepto": "Cargo por uso del sistema de transmisión",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "energia",
+          "valor": "149.345",
+          "concepto": "Cargo por energía",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "compras_potencia",
+          "valor": "31.502",
+          "concepto": "Cargo por compras de potencia",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "distribucion_etr",
+          "valor": "34.293",
+          "concepto": "Potencia base en distribución",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué, columna ETR 1"
+        }
+      ],
+      "sector": "STxE-6-A"
+    },
+    {
+      "id": "cge-distribucion-alhue-bt1-etr2-fet1-2026-11",
+      "region": "metropolitana",
+      "region_nombre": "Metropolitana",
+      "comuna": "alhue",
+      "comuna_nombre": "Alhué",
+      "distribuidora": "cge-distribucion",
+      "distribuidora_nombre": "CGE Distribución",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 2,
+      "fet": 1,
+      "condicion": "ETR 2 según promedio del año anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "cge-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "valor": "1075.36",
+        "concepto": "Cargo fijo mensual",
+        "unidad": "CLP/mes",
+        "impuesto": "con_iva",
+        "celda": "p. 1 Alhué STxE-6-A"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "valor": "0.855",
+          "concepto": "Cargo por servicio público",
+          "unidad": "CLP/kWh",
+          "impuesto": "exento",
+          "celda": "p. 1 Alhué, columna 1 del cargo público"
+        },
+        {
+          "clave": "transporte",
+          "valor": "31.512",
+          "concepto": "Cargo por uso del sistema de transmisión",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "energia",
+          "valor": "149.345",
+          "concepto": "Cargo por energía",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "compras_potencia",
+          "valor": "31.502",
+          "concepto": "Cargo por compras de potencia",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "distribucion_etr",
+          "valor": "35.550",
+          "concepto": "Potencia base en distribución",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué, columna ETR 2"
+        }
+      ],
+      "sector": "STxE-6-A"
+    },
+    {
+      "id": "cge-distribucion-alhue-bt1-etr3-fet1-2026-11",
+      "region": "metropolitana",
+      "region_nombre": "Metropolitana",
+      "comuna": "alhue",
+      "comuna_nombre": "Alhué",
+      "distribuidora": "cge-distribucion",
+      "distribuidora_nombre": "CGE Distribución",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 3,
+      "fet": 1,
+      "condicion": "ETR 3 según promedio del año anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "cge-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "valor": "1075.36",
+        "concepto": "Cargo fijo mensual",
+        "unidad": "CLP/mes",
+        "impuesto": "con_iva",
+        "celda": "p. 1 Alhué STxE-6-A"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "valor": "0.855",
+          "concepto": "Cargo por servicio público",
+          "unidad": "CLP/kWh",
+          "impuesto": "exento",
+          "celda": "p. 1 Alhué, columna 1 del cargo público"
+        },
+        {
+          "clave": "transporte",
+          "valor": "31.512",
+          "concepto": "Cargo por uso del sistema de transmisión",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "energia",
+          "valor": "149.345",
+          "concepto": "Cargo por energía",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "compras_potencia",
+          "valor": "31.502",
+          "concepto": "Cargo por compras de potencia",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "distribucion_etr",
+          "valor": "36.808",
+          "concepto": "Potencia base en distribución",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué, columna ETR 3"
+        }
+      ],
+      "sector": "STxE-6-A"
+    },
+    {
+      "id": "cge-distribucion-alhue-bt1-etr4-fet1-2026-11",
+      "region": "metropolitana",
+      "region_nombre": "Metropolitana",
+      "comuna": "alhue",
+      "comuna_nombre": "Alhué",
+      "distribuidora": "cge-distribucion",
+      "distribuidora_nombre": "CGE Distribución",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 4,
+      "fet": 1,
+      "condicion": "ETR 4 según promedio del año anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "cge-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "valor": "1075.36",
+        "concepto": "Cargo fijo mensual",
+        "unidad": "CLP/mes",
+        "impuesto": "con_iva",
+        "celda": "p. 1 Alhué STxE-6-A"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "valor": "0.855",
+          "concepto": "Cargo por servicio público",
+          "unidad": "CLP/kWh",
+          "impuesto": "exento",
+          "celda": "p. 1 Alhué, columna 1 del cargo público"
+        },
+        {
+          "clave": "transporte",
+          "valor": "31.512",
+          "concepto": "Cargo por uso del sistema de transmisión",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "energia",
+          "valor": "149.345",
+          "concepto": "Cargo por energía",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "compras_potencia",
+          "valor": "31.502",
+          "concepto": "Cargo por compras de potencia",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "distribucion_etr",
+          "valor": "38.065",
+          "concepto": "Potencia base en distribución",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué, columna ETR 4"
+        }
+      ],
+      "sector": "STxE-6-A"
+    },
+    {
+      "id": "cge-distribucion-alhue-bt1-etr5-fet1-2026-11",
+      "region": "metropolitana",
+      "region_nombre": "Metropolitana",
+      "comuna": "alhue",
+      "comuna_nombre": "Alhué",
+      "distribuidora": "cge-distribucion",
+      "distribuidora_nombre": "CGE Distribución",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 5,
+      "fet": 1,
+      "condicion": "ETR 5 según promedio del año anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "cge-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "valor": "1075.36",
+        "concepto": "Cargo fijo mensual",
+        "unidad": "CLP/mes",
+        "impuesto": "con_iva",
+        "celda": "p. 1 Alhué STxE-6-A"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "valor": "0.855",
+          "concepto": "Cargo por servicio público",
+          "unidad": "CLP/kWh",
+          "impuesto": "exento",
+          "celda": "p. 1 Alhué, columna 1 del cargo público"
+        },
+        {
+          "clave": "transporte",
+          "valor": "31.512",
+          "concepto": "Cargo por uso del sistema de transmisión",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "energia",
+          "valor": "149.345",
+          "concepto": "Cargo por energía",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "compras_potencia",
+          "valor": "31.502",
+          "concepto": "Cargo por compras de potencia",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "distribucion_etr",
+          "valor": "39.322",
+          "concepto": "Potencia base en distribución",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué, columna ETR 5"
+        }
+      ],
+      "sector": "STxE-6-A"
+    },
+    {
+      "id": "cge-distribucion-alhue-bt1-etr6-fet1-2026-11",
+      "region": "metropolitana",
+      "region_nombre": "Metropolitana",
+      "comuna": "alhue",
+      "comuna_nombre": "Alhué",
+      "distribuidora": "cge-distribucion",
+      "distribuidora_nombre": "CGE Distribución",
+      "opcion": "BT1",
+      "red": "Aéreo",
+      "tramo": 6,
+      "fet": 1,
+      "condicion": "ETR 6 según promedio del año anterior. FET 1 hasta 350 kWh mensuales del suministro.",
+      "vigente_desde": "2026-11-01",
+      "vigente_hasta": null,
+      "mes_revisado": "2026-11",
+      "fuente": "cge-2026-11",
+      "cargo_fijo": {
+        "clave": "administracion",
+        "valor": "1075.36",
+        "concepto": "Cargo fijo mensual",
+        "unidad": "CLP/mes",
+        "impuesto": "con_iva",
+        "celda": "p. 1 Alhué STxE-6-A"
+      },
+      "componentes": [
+        {
+          "clave": "servicio_publico",
+          "valor": "0.855",
+          "concepto": "Cargo por servicio público",
+          "unidad": "CLP/kWh",
+          "impuesto": "exento",
+          "celda": "p. 1 Alhué, columna 1 del cargo público"
+        },
+        {
+          "clave": "transporte",
+          "valor": "31.512",
+          "concepto": "Cargo por uso del sistema de transmisión",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "energia",
+          "valor": "149.345",
+          "concepto": "Cargo por energía",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "compras_potencia",
+          "valor": "31.502",
+          "concepto": "Cargo por compras de potencia",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué"
+        },
+        {
+          "clave": "distribucion_etr",
+          "valor": "40.579",
+          "concepto": "Potencia base en distribución",
+          "unidad": "CLP/kWh",
+          "impuesto": "con_iva",
+          "celda": "p. 1 Alhué, columna ETR 6"
+        }
+      ],
+      "sector": "STxE-6-A"
+    }
+  ]
+}

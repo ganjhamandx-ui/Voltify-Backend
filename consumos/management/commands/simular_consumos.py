@@ -12,7 +12,6 @@ from django.utils import timezone
 from consumos.models import (
     Artefacto,
     Consumo,
-    Tarifa,
     Usuario,
 )
 
@@ -87,11 +86,6 @@ class Command(BaseCommand):
                 'El usuario no tiene artefactos monitoreando.'
             )
 
-        # Busca la tarifa vigente del usuario
-        tarifa = self.obtener_tarifa_automatica(
-            usuario
-        )
-
         hoy = timezone.localdate()
 
         inicio = (
@@ -148,33 +142,6 @@ class Command(BaseCommand):
                 f'{inicio} al {hoy}'
             )
         )
-
-        if tarifa:
-            self.stdout.write(
-                (
-                    'Tarifa automática: '
-                    f'${tarifa.valor_kwh}/kWh | '
-                    'Cargo fijo: '
-                    f'${tarifa.cargo_fijo_mensual}'
-                )
-            )
-
-        elif usuario.usar_tarifa_manual:
-            self.stdout.write(
-                (
-                    'Tarifa manual activa: '
-                    f'${usuario.valor_kwh_manual}/kWh | '
-                    'Cargo fijo: '
-                    f'${usuario.cargo_fijo_manual}'
-                )
-            )
-
-        else:
-            self.stdout.write(
-                self.style.WARNING(
-                    'No hay tarifa disponible.'
-                )
-            )
 
         self.stdout.write(
             ''
@@ -322,7 +289,6 @@ class Command(BaseCommand):
                     # Guarda la medición simulada en la base de datos
                     Consumo.objects.create(
                         artefacto=artefacto,
-                        tarifa=tarifa,
                         consumo_kwh=consumo_kwh,
                         fecha=fecha_hora,
                     )
@@ -346,45 +312,6 @@ class Command(BaseCommand):
         self.stdout.write(
             ''
         )
-
-    # Obtiene la tarifa automática vigente según comuna y empresa
-    def obtener_tarifa_automatica(
-        self,
-        usuario
-    ):
-        if usuario.usar_tarifa_manual:
-            return None
-
-        if (
-            not usuario.comuna_id
-            or
-            not usuario.empresa_id
-        ):
-            return None
-
-        hoy = timezone.localdate()
-
-        tarifas = (
-            Tarifa.objects
-            .filter(
-                empresa=usuario.empresa,
-                comuna=usuario.comuna,
-                fecha_inicio__lte=hoy
-            )
-            .order_by(
-                '-fecha_inicio'
-            )
-        )
-
-        for tarifa in tarifas:
-            if (
-                tarifa.fecha_fin is None
-                or
-                tarifa.fecha_fin >= hoy
-            ):
-                return tarifa
-
-        return None
 
     # Estima las horas de uso según el tipo de artefacto
     def obtener_horas_uso(

@@ -1,0 +1,3 @@
+{% load static %}
+{{ form.combinaciones|json_script:"voltify-suministros" }}
+<script src="{% static 'js/suministro.js' %}" defer></script>

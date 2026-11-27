@@ -1,0 +1,27 @@
+Fecha de obtención y revisión: 2026-11-27 (America/Santiago).
+
+saesa-2026-11.zip
+Emisor: Grupo Saesa. Paquete de noviembre de 2026 con cuatro libros regulados.
+Origen: https://webserver-websaesa-prd.lfr.cloud/documents/37727/10411315/2026.11.zip/1a7851e8-9c4e-c67b-ff67-160f44c73810?t=1793195198468
+SHA-256: e47160a2ebf28e20007490019bf5d1547f229bca09d26c86e1495ef6822ffc08
+Vigencia desde: 2026-11-01, confirmada en cada hoja de publicación.
+Lectura: ZIP abierto y hojas XLSX leídas. Se incorporaron BT1 y FET 1 de una comuna por empresa, con seis tramos ETR.
+
+cge-2026-11.pdf
+Emisor: CGE. Alojamiento: avisos legales de El Mostrador.
+Origen: https://legales.elmostrador.cl/c_avisos/imagenes/Tarifas%20de%20Suministro%20El%C3%A9ctrico%20vigentes%20a%20partir%20del%201%20de%20noviembre%202026.pdf
+SHA-256: 41121e797263ac41aae1ddff89d85777d3752adf33bbf900ff02f6e94630d007
+Vigencia desde: 2026-11-01, confirmada en página 1.
+Lectura: PDF de 12 páginas. Se contrastó la matriz BT1 de Alhué y las notas de tramos de la página 3.
+
+enel-2026-11.pdf
+Emisor y alojamiento: Enel Distribución Chile S.A.
+Origen: https://www.enel.cl/content/dam/enel-cl/es/personas/informacion-de-utilidad/tarifas-y-reglamentos/tarifas/tarifas-reguladas/2026/Enel%20Distribuci%C3%B3n%20Chile%20SA._Tarifas%20Suministro%20El%C3%A9ctrico%208T_%20VAD%205T%20Noviembre%20de%202026.pdf
+SHA-256: 35e6d1501d88df20bbbbb95b2382612d8432e449b96054ae66f67085ca45808e
+Vigencia desde: 2026-11-01, confirmada en página 1.
+Lectura: PDF de 18 páginas. Descargado desde el enlace publicado mediante navegador, después de un 403 en el acceso directo automatizado. Se leyó BT1 para Cerrillos, BT_AA, FET 1 y seis tramos ETR.
+
+Enel septiembre y octubre de 2026: enlaces oficiales localizados. Dos intentos de descarga en navegador agotaron el tiempo. Los períodos no se incorporan a la versión 2026-11-27.1.
+
+Territorio: etiquetas de las matrices de suministro y comprobación por comuna en los Reportes Comunales de la Biblioteca del Congreso Nacional. Las claves de máquina son identificadores propios de Voltify.
+https://www.bcn.cl/siit/reportescomunales/index.html

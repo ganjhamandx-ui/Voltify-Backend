@@ -1296,7 +1296,9 @@
                     </div>
 
 
-                    <div class="register-field">
+                    {% include "suministro_region.html" with clase="register-field" %}
+
+                        <div class="register-field">
 
                         <label for="{{ form.comuna.id_for_label }}">
                             {{ form.comuna.label }}
@@ -1418,6 +1420,7 @@
 
     </div>
 
+{% include "suministro_script.html" %}
 </body>
 
 </html>
