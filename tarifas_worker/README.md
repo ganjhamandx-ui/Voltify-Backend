@@ -4,20 +4,19 @@ Servicio público de solo lectura desarrollado para Voltify. El código y los da
 
 URL base verificada [voltify-backend-tarifas-es4.tarifas-worker.workers.dev](https://voltify-backend-tarifas-es4.tarifas-worker.workers.dev/v1/estado).
 
-## Cobertura de la versión 2026-11-27.2
+## Cobertura de la versión 2026-11-27.3
 
-Enel cubre septiembre, octubre y noviembre de 2026 para Santiago y Cerrillos, con cuatro redes BT. El resto del catálogo cubre noviembre de 2026. Se limita la consulta al mes revisado, con seis tramos ETR y FET 1 hasta 350 kWh mensuales del suministro. ETR corresponde al promedio mensual del año calendario anterior. Cada combinación requiere la red indicada. El suministro de Alhué también requiere el sector tarifario exacto.
+El catálogo contiene 4.362 fichas base y 21.810 combinaciones de tarifa y tramo de consumo en 300 comunas de 15 regiones. La cobertura es residencial BT1. El Código Único Territorial de SUBDERE verifica la relación entre comuna y región.
 
-| Comuna | Región | Distribuidora | Red | Opción |
-|---|---|---|---|---|
-| Chile Chico | Aysén | Edelaysen | Aéreo | BT1 |
-| Ancud | Los Lagos | Saesa | Aéreo | BT1 |
-| Alto Bío Bío | Biobío | Frontel | Aéreo | BT1 |
-| Frutillar | Los Lagos | Luz Osorno | Aéreo | BT1 |
-| Cerrillos y Santiago | Metropolitana | Enel Distribución Chile | BT_AA, BT_SA, BT_AS, BT_SS | BT1 |
-| Alhué | Metropolitana | CGE Distribución | Aéreo, STxE-6-A | BT1 |
+| Publicación | Períodos | Alcance verificado |
+|---|---|---|
+| Enel | Septiembre, octubre y noviembre de 2026 | 32 comunas de las tablas BT1, cuatro redes y seis tramos ETR |
+| CGE | Noviembre de 2026 | Filas BT1 de CGE Distribución, CONAFE, ELECDA, ELIQSA, EMELARI y EMELAT, con red y sector |
+| Grupo Saesa | Noviembre de 2026 | Columnas BT1 verificables de Saesa, Frontel, Luz Osorno y Edelaysen |
 
-Quedan fuera los meses aún sin importar, las demás comunas, redes, opciones y tramos FET. La comuna en el catálogo acredita una combinación publicada en el pliego. La identificación del suministro debe contrastarse con la información de la distribuidora.
+Los cinco tramos de recargo se derivan de las columnas de CGE o de los recargos publicados de Enel y Grupo Saesa. El cargo por servicio público se mantiene separado de los componentes con IVA. El promedio de energía que determina ETR se refiere al año calendario anterior. El recargo usa el consumo facturado de la vivienda.
+
+Se excluye Tiltil de Enel porque las dos columnas BT1 tienen precios distintos y su encabezado no identifica cómo distinguirlas. Quedan fuera las opciones no BT1, los sistemas aislados y los meses que no figuran en las publicaciones importadas. El manifiesto conserva los originales y el criterio de extracción.
 
 ## Contrato v1
 
@@ -25,7 +24,9 @@ Solicitudes `GET` con `Accept: application/json`. Acceso público. Todas las res
 
 | Ruta | Parámetros | Resultado |
 |---|---|---|
-| `/v1/estado` | Ninguno | Versión y número de registros |
+| `/v1/estado` | Ninguno | Versión, fichas base, combinaciones y comunas |
+| `/v1/territorios` | Ninguno | Una fila por combinación territorial y distribuidora publicada |
+| `/v1/candidatas` | `region`, `comuna`, `distribuidora`, `mes` | Fichas publicadas con cargos, condiciones y fuentes para la resolución automática |
 | `/v1/regiones` | Ninguno | Regiones cubiertas |
 | `/v1/comunas` | `region` | Comunas cubiertas de la región |
 | `/v1/distribuidoras` | `region`, `comuna` | Distribuidoras cubiertas de la comuna |

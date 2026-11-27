@@ -149,7 +149,10 @@ def crear_estimacion(request):
     try:
         resultado = estimar_consumos(perfil, datos)
     except TarifaNoDisponible as exc:
-        estado = 422 if exc.codigo in ('sin_cobertura', 'tarifa_ambigua', 'condiciones_requeridas') else 503
+        estado = 422 if exc.codigo in (
+            'sin_cobertura', 'tarifa_ambigua', 'condiciones_requeridas',
+            'condiciones_fuera_de_cobertura', 'consumo_fuera_de_rango', 'suministro_pendiente',
+        ) else 503
         return Response({'error': exc.codigo}, status=estado)
     historial = EstimacionTarifaria.objects.create(usuario=perfil, resultado=resultado)
     return Response({'id': historial.pk, **resultado}, status=201)

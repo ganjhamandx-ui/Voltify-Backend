@@ -1,5 +1,4 @@
 from calendar import monthrange
-from decimal import Decimal
 from datetime import date, datetime, timedelta
 from functools import wraps
 import secrets
@@ -36,20 +35,17 @@ from .forms import (
     ConfiguracionUsuarioForm,
     MetaMensualForm,
 )
-from .api import EstimacionSerializer
 
 from .models import (
     Alerta,
     Artefacto,
     Consumo,
-    EstimacionTarifaria,
     MetaMensual,
     RecuperacionContrasena,
     Usuario,
 )
 from .tarifas_externas import (
-    CostosSuministro, TarifaNoDisponible, claves_suministro, condiciones_publicadas,
-    estimar_consumos, estimar_mes, importe, meses_del_periodo,
+    CostosSuministro, TarifaNoDisponible, claves_suministro, importe, meses_del_periodo, resolver_tarifa,
 )
 
 
@@ -1051,185 +1047,85 @@ def nueva_contrasena(request):
 @never_cache
 @usuario_voltify_requerido
 def configuracion(request):
-    usuario_id = request.session.get(
-        'usuario_id'
+    usuario = Usuario.objects.select_related('comuna', 'empresa').get(pk=request.session['usuario_id'])
+    form = ConfiguracionUsuarioForm(
+        request.POST if request.method == 'POST' else None, instance=usuario,
     )
+    hoy = timezone.localdate()
+    inicio = hoy.replace(day=1)
+    fin = hoy.replace(day=monthrange(hoy.year, hoy.month)[1])
+    estado = ''
+    aclaracion = cotizacion = None
+    guardado = False
+    suministro_anterior = claves_suministro(usuario)
 
-    if not usuario_id:
-        auth_logout(request)
-
-        return redirect(
-            '/iniciar-sesion/'
-        )
-
-    try:
-        usuario = Usuario.objects.get(
-            id_usuario=usuario_id
-        )
-
-    except Usuario.DoesNotExist:
-        auth_logout(request)
-
-        return redirect(
-            '/iniciar-sesion/'
-        )
-
-    # Verifica que la sesión nativa corresponda al perfil de Voltify
-    if (
-        request.user.username.lower()
-        !=
-        usuario.correo.lower()
-    ):
-        auth_logout(request)
-
-        return redirect(
-            '/iniciar-sesion/'
-        )
-
-
-    estimacion = None
-    datos_estimacion = {}
-    error_estimacion = ''
-    opciones_tarifa = []
-    error_catalogo = ''
-    if usuario.empresa_id:
-        try:
-            opciones_tarifa = sorted(condiciones_publicadas(usuario), key=lambda fila: fila['id'])
-        except TarifaNoDisponible:
-            error_catalogo = 'No se pudo consultar el catálogo tarifario. Reintenta más tarde.'
-    if request.method == 'POST' and request.POST.get('accion') == 'confirmar_tarifa':
-        seleccion = next((fila for fila in opciones_tarifa if fila['id'] == request.POST.get('ficha')), None)
-        if seleccion is None:
-            error_catalogo = error_catalogo or 'Selecciona una combinación publicada para tu suministro.'
+    if request.method == 'POST' and form.is_valid():
+        correo = form.cleaned_data['correo'].strip().lower()
+        if get_user_model().objects.filter(username__iexact=correo).exclude(pk=request.user.pk).exists():
+            form.add_error('correo', 'Ya existe otra cuenta registrada con este correo.')
         else:
-            mes = seleccion['mes']
-            condiciones = {campo: seleccion[campo] for campo in ('opcion', 'red', 'tramo', 'fet', 'sector')
-                           if seleccion.get(campo) is not None}
-            primero = date.fromisoformat(mes + '-01')
-            ultimo = primero.replace(day=monthrange(primero.year, primero.month)[1])
-            try:
-                estimar_mes(Decimal('0'), primero, ultimo, {**claves_suministro(usuario), **condiciones})
-            except TarifaNoDisponible:
-                error_catalogo = 'La combinación ya no está disponible. Vuelve a consultar el catálogo.'
-            else:
-                with transaction.atomic():
-                    perfil = Usuario.objects.select_for_update().get(pk=usuario.pk)
-                    if claves_suministro(perfil) != claves_suministro(usuario):
-                        messages.error(request, 'El suministro cambió. Confirma de nuevo la tarifa.')
-                    else:
-                        perfil.condiciones_tarifarias[mes] = condiciones
-                        perfil.save(update_fields=['condiciones_tarifarias'])
-                        messages.success(request, f'Condiciones confirmadas para {mes}.')
-                return redirect('configuracion')
-
-    if request.method == 'POST' and request.POST.get('accion') == 'estimar':
-        form = ConfiguracionUsuarioForm(instance=usuario)
-        datos_estimacion = request.POST
-        parametros = {clave: request.POST.get(clave) for clave in ('desde', 'hasta')}
-        serializer = EstimacionSerializer(data=parametros)
-        if not usuario.empresa_id:
-            error_estimacion = 'Guarda una distribuidora para consultar la tarifa.'
-        elif not serializer.is_valid():
-            error_estimacion = 'Revisa las fechas y las condiciones del suministro.'
-        else:
-            try:
-                estimacion = estimar_consumos(usuario, serializer.validated_data)
-            except TarifaNoDisponible:
-                error_estimacion = 'Tarifa no disponible para esas condiciones. Revisa los datos o reintenta.'
-            else:
-                EstimacionTarifaria.objects.create(usuario=usuario, resultado=estimacion)
-    elif request.method == 'POST' and request.POST.get('accion') != 'confirmar_tarifa':
-        form = ConfiguracionUsuarioForm(
-            request.POST,
-            instance=usuario
-        )
-
-        if form.is_valid():
-            nuevo_correo = (
-                form.cleaned_data[
-                    'correo'
-                ]
-                .strip()
-                .lower()
-            )
-
-            User = get_user_model()
-
-            correo_en_uso = (
-                User.objects.filter(
-                    username__iexact=nuevo_correo
-                )
-                .exclude(
-                    pk=request.user.pk
-                )
-                .exists()
-            )
-
-            if correo_en_uso:
-                form.add_error(
-                    'correo',
-                    'Ya existe otra cuenta registrada con este correo.'
-                )
-
-            else:
-                with transaction.atomic():
-                    usuario = form.save(
-                        commit=False
-                    )
-
-                    usuario.correo = nuevo_correo
+            with transaction.atomic():
+                actual = Usuario.objects.select_for_update().get(pk=usuario.pk)
+                if claves_suministro(actual) != claves_suministro(usuario):
+                    form.add_error(None, 'El suministro cambió en otra pestaña. Recarga la página.')
+                else:
+                    usuario.condiciones_tarifarias = actual.condiciones_tarifarias
+                    revisar = request.POST.get('revisar_tarifa')
+                    if revisar == 'todas':
+                        usuario.condiciones_tarifarias.pop('suministro', None)
+                        usuario.condiciones_tarifarias.pop(inicio.strftime('%Y-%m'), None)
+                        usuario.condiciones_tarifarias.get('promedio_anual', {}).pop(str(hoy.year), None)
+                    elif revisar == 'fet':
+                        for condiciones in usuario.condiciones_tarifarias.values():
+                            if isinstance(condiciones, dict):
+                                condiciones.pop('fet', None)
+                    usuario = form.save(commit=False)
+                    usuario.correo = correo
                     usuario.save()
+                    request.user.username = request.user.email = correo
+                    request.user.save(update_fields=['username', 'email'])
+                    request.session['usuario_nombre'] = usuario.nombre
+                    guardado = True
 
-                    request.user.username = (
-                        nuevo_correo
-                    )
-
-                    request.user.email = (
-                        nuevo_correo
-                    )
-
-                    request.user.save(
-                        update_fields=[
-                            'username',
-                            'email',
-                        ]
-                    )
-
-                request.session[
-                    'usuario_nombre'
-                ] = usuario.nombre
-
-                return redirect(
-                    '/configuracion/'
-                )
-
+    if request.method == 'POST' and not guardado:
+        estado = 'Cambios sin guardar. Revisa los datos del formulario.'
     else:
-        form = ConfiguracionUsuarioForm(
-            instance=usuario
-        )
+        try:
+            cotizacion, aclaracion = resolver_tarifa(usuario, inicio, fin)
+            if (guardado and aclaracion and claves_suministro(usuario) == suministro_anterior
+                    and not request.POST.get('revisar_tarifa')
+                    and request.POST.get('campo_tarifa') == aclaracion['campo']):
+                campo = aclaracion['campo']
+                valor = request.POST.get('valor_tarifa')
+                opciones = {str(clave): clave for clave, _ in aclaracion['opciones']}
+                if valor in opciones:
+                    with transaction.atomic():
+                        actual = Usuario.objects.select_for_update().get(pk=usuario.pk)
+                        if claves_suministro(actual) == claves_suministro(usuario):
+                            guardadas = actual.condiciones_tarifarias
+                            if campo == 'tramo':
+                                guardadas.setdefault('promedio_anual', {})[str(hoy.year)] = opciones[valor]
+                            else:
+                                guardadas.setdefault('suministro', {})[campo] = opciones[valor]
+                            actual.save(update_fields=['condiciones_tarifarias'])
+                            usuario = actual
+                    cotizacion, aclaracion = resolver_tarifa(usuario, inicio, fin)
+            if cotizacion:
+                estado = 'Suministro guardado. Tarifa disponible.' if guardado else 'Tarifa disponible.'
+            elif aclaracion:
+                estado = 'Falta un dato para determinar el precio.'
+        except TarifaNoDisponible as exc:
+            estado = {
+                'sin_cobertura': 'No hay tarifa publicada para este suministro y período.',
+                'condiciones_fuera_de_cobertura': 'Las condiciones guardadas no tienen tarifa publicada este mes.',
+                'tarifa_ambigua': 'Hay precios distintos sin una combinación identificable. Consulta a tu distribuidora.',
+                'suministro_pendiente': 'Guarda tu región, comuna y distribuidora.',
+            }.get(exc.codigo, 'El proveedor de tarifas no está disponible. Intenta nuevamente.')
 
-    cotizacion_actual = CostosSuministro(usuario).cotizar(timezone.localdate())
-    for ficha in opciones_tarifa:
-        guardada = usuario.condiciones_tarifarias.get(ficha['mes'], {})
-        ficha['confirmada'] = bool(guardada) and all(ficha.get(clave) == valor for clave, valor in guardada.items())
-
-    data = {
-        'usuario': usuario,
-        'form': form,
-        'estimacion': estimacion,
-        'datos_estimacion': datos_estimacion,
-        'error_estimacion': error_estimacion,
-        'opciones_tarifa': opciones_tarifa,
-        'error_catalogo_tarifa': error_catalogo,
-        'cotizacion_actual': cotizacion_actual,
-        'activa': 'configuracion',
-    }
-
-    return render(
-        request,
-        'configuracion.html',
-        data
-    )
+    return render(request, 'configuracion.html', {
+        'usuario': usuario, 'form': form, 'cotizacion_actual': cotizacion,
+        'estado_tarifa': estado, 'aclaracion': aclaracion, 'activa': 'configuracion',
+    })
 
 
 # Elimina el perfil de Voltify y su cuenta nativa de Django

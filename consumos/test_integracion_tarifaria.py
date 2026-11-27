@@ -10,7 +10,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from .models import Artefacto, Comuna, Consumo, EmpresaElectrica, Usuario
-from .tarifas_externas import CostosSuministro, TarifaNoDisponible
+from .tarifas_externas import CostosSuministro, TarifaNoDisponible, resolver_tarifa
 
 
 class IntegracionTarifariaTests(TestCase):
@@ -40,16 +40,58 @@ class IntegracionTarifariaTests(TestCase):
         sesion.save()
 
     def proveedor(self, recurso, parametros):
-        if recurso == 'cobertura':
-            return {'datos': [{**ficha, 'mes': ficha['mes_revisado']} for ficha in self.fichas]}
-        ficha = next(ficha for ficha in self.fichas if ficha['mes_revisado'] == parametros['mes'])
-        return {'version': 'prueba', 'tarifa': {**ficha, 'fuente': self.fuentes[ficha['fuente']]}}
+        if recurso == 'territorios':
+            return {'datos': [self.fichas[-1]]}
+        if parametros['comuna'] != 'santiago':
+            raise TarifaNoDisponible('sin_cobertura')
+        ficha = next((fila for fila in self.fichas if fila['mes_revisado'] == parametros['mes']), None)
+        if ficha is None:
+            raise TarifaNoDisponible('sin_cobertura')
+        candidatas = []
+        for fet in (1, 2):
+            componentes = [
+                {**cargo, 'valor': ficha['servicio_publico_fet'][fet - 1]}
+                if cargo['clave'] == 'servicio_publico' else cargo
+                for cargo in ficha['componentes']
+            ]
+            for red in ('BT_AA', 'BT_SA'):
+                candidatas.append({
+                    **ficha, 'fet': fet, 'red': red, 'id': f"{ficha['id']}-{fet}-{red}",
+                    'componentes': componentes, 'fuente': self.fuentes[ficha['fuente']],
+                })
+        return {'version': 'prueba', 'datos': candidatas}
+
+    def datos_formulario(self, **cambios):
+        return {'nombre': self.usuario.nombre, 'correo': self.usuario.correo,
+                'region': 'metropolitana', 'comuna': 'santiago', 'empresa': 'enel-distribucion-chile',
+                **cambios}
 
     def confirmar(self):
-        for ficha in self.fichas:
-            respuesta = self.client.post('/configuracion/', {'accion': 'confirmar_tarifa', 'ficha': ficha['id']})
-            self.assertEqual(respuesta.status_code, 302)
+        pendiente = self.client.post('/configuracion/', self.datos_formulario())
+        self.assertEqual(pendiente.context['aclaracion']['campo'], 'fet')
+        self.assertNotContains(pendiente, 'Mes y condiciones publicadas')
+        cotizado = self.client.post('/configuracion/', self.datos_formulario(
+            campo_tarifa='fet', valor_tarifa='1',
+        ))
+        self.assertContains(cotizado, 'Suministro guardado. Tarifa disponible.')
         self.usuario.refresh_from_db()
+        self.assertEqual(self.usuario.condiciones_tarifarias, {'suministro': {'fet': 1}})
+
+    @patch('django.utils.timezone.localdate', return_value=date(2026, 11, 27))
+    def test_no_consulta_suministro_anterior_si_la_combinacion_es_invalida(self, _hoy):
+        with patch('consumos.tarifas_externas.consultar', side_effect=self.proveedor) as consulta:
+            respuesta = self.client.post('/configuracion/', self.datos_formulario(comuna='sin-cobertura'))
+            self.assertContains(respuesta, 'Cambios sin guardar')
+            self.assertEqual([llamada.args[0] for llamada in consulta.call_args_list], ['territorios'])
+
+    def test_sin_cobertura_y_consumo_parcial_no_confirma_un_tramo(self):
+        with patch('consumos.tarifas_externas.consultar', side_effect=self.proveedor):
+            septiembre = date(2026, 9, 1)
+            _, aclaracion = resolver_tarifa(self.usuario, septiembre, date(2026, 9, 30), Decimal('380'))
+            self.assertEqual(aclaracion['campo'], 'fet')
+            self.assertEqual(self.usuario.condiciones_tarifarias, {})
+            with self.assertRaisesMessage(TarifaNoDisponible, 'sin_cobertura'):
+                resolver_tarifa(self.usuario, date(2026, 8, 1), date(2026, 8, 31))
 
     @patch('django.utils.timezone.localdate', return_value=date(2026, 11, 27))
     def test_tres_meses_y_caida_del_proveedor(self, _hoy):
@@ -72,7 +114,7 @@ class IntegracionTarifariaTests(TestCase):
             self.assertIsNone(self.client.get('/consumos/').context['costo_energia_total'])
             self.assertIsNone(self.client.get('/metas/').context['costo_total'])
             self.assertFalse(self.client.get('/consejos/').context['tarifa_disponible'])
-            self.assertContains(self.client.get('/configuracion/'), 'Tarifa del mes actual no disponible')
+            self.assertContains(self.client.get('/configuracion/'), 'El proveedor de tarifas no está disponible')
             dashboard = self.client.get('/').context['dashboard_data']
             self.assertEqual(dashboard['tarifas_mensuales'], {})
             self.assertEqual(sum(fila['consumo_kwh'] for fila in dashboard['consumos']), 30)

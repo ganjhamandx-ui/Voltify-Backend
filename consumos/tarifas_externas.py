@@ -1,6 +1,7 @@
 """Transporte HTTPS y cálculo mensual con cargos del catálogo independiente."""
 import json
 import re
+import unicodedata
 from calendar import monthrange
 from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
@@ -11,7 +12,6 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from django.conf import settings
 from django.db.models import Sum
 from django.utils import timezone
-from django.utils.text import slugify
 
 
 class TarifaNoDisponible(Exception):
@@ -36,11 +36,12 @@ def consultar(recurso, parametros):
         'Accept': 'application/json', 'User-Agent': 'Voltify/1.0',
     })
     try:
+        limite = 2_000_000 if recurso == 'candidatas' else 256_000
         with build_opener(SinRedirecciones()).open(solicitud, timeout=3) as respuesta:
             if respuesta.headers.get_content_type() != 'application/json':
                 raise TarifaNoDisponible('respuesta_invalida')
-            cuerpo = respuesta.read(256_001)
-            if len(cuerpo) > 256_000:
+            cuerpo = respuesta.read(limite + 1)
+            if len(cuerpo) > limite:
                 raise TarifaNoDisponible('respuesta_invalida')
             datos = json.loads(cuerpo)
             if not isinstance(datos, dict) or not isinstance(datos.get('version'), str) or not datos['version']:
@@ -55,8 +56,13 @@ def consultar(recurso, parametros):
         raise TarifaNoDisponible('respuesta_invalida') from None
 
 
+def clave_territorial(texto):
+    normal = unicodedata.normalize('NFKD', texto).encode('ascii', 'ignore').decode().lower()
+    return re.sub(r'[^a-z0-9]+', '-', normal).strip('-')
+
+
 def territorios():
-    datos = consultar('cobertura', {}).get('datos')
+    datos = consultar('territorios', {}).get('datos')
     resultado = {}
     if not isinstance(datos, list):
         raise TarifaNoDisponible('respuesta_invalida')
@@ -69,7 +75,7 @@ def territorios():
             raise TarifaNoDisponible('respuesta_invalida')
         if any(not isinstance(clave, str) or not re.fullmatch(r'[a-z0-9-]{1,100}', clave) for clave in claves):
             raise TarifaNoDisponible('respuesta_invalida')
-        if tuple(map(slugify, nombres)) != claves or (claves in resultado and resultado[claves] != nombres):
+        if tuple(map(clave_territorial, nombres)) != claves or (claves in resultado and resultado[claves] != nombres):
             raise TarifaNoDisponible('respuesta_invalida')
         resultado[claves] = nombres
     return resultado
@@ -119,12 +125,15 @@ def estimar_mes(kwh, inicio, fin, suministro, *, datos=None):
         cargos = tarifa['componentes']
         claves = [cargo['clave'] for cargo in cargos]
         esperadas = {'servicio_publico', 'energia', 'compras_potencia', 'distribucion_etr'}
+        fet = tarifa.get('fet')
+        if type(fet) is not int or not 1 <= fet <= 5:
+            raise ValueError('Tramo de consumo incompatible')
+        maximo = (350, 500, 1000, 5000, None)[fet - 1]
+        if maximo is not None and kwh > maximo:
+            raise TarifaNoDisponible('consumo_fuera_de_rango')
+        # El consumo de artefactos es un mínimo observado. Nunca determina el tramo.
         if tarifa['distribuidora'] != 'edelaysen':
             esperadas.add('transporte')
-        if suministro.get('fet') != 1 or tarifa.get('fet') != 1:
-            raise ValueError('Tramo FET incompatible')
-        if kwh > 350:
-            raise TarifaNoDisponible('condiciones_requeridas')
         if set(claves) != esperadas or len(claves) != len(esperadas):
             raise ValueError('Componentes incompletos o duplicados')
         tasa = sum(importe(cargo, 'CLP/kWh') for cargo in cargos)
@@ -152,43 +161,95 @@ def estimar_mes(kwh, inicio, fin, suministro, *, datos=None):
 
 
 def claves_suministro(perfil):
-    region = slugify(perfil.comuna.region)
-    if region == 'region-metropolitana-de-santiago':
-        region = 'metropolitana'
+    region = clave_territorial(perfil.comuna.region)
+    region = re.sub(r'^region-(?:de-la-|del-|de-)?', '', region)
+    region = {'metropolitana-de-santiago': 'metropolitana',
+              'aysen-del-general-carlos-ibanez-del-campo': 'aysen'}.get(region, region)
+    comuna = clave_territorial(perfil.comuna.nombre_comuna)
+    comuna = {'coihaique': 'coyhaique', 'alto-biobio': 'alto-bio-bio', 'aisen': 'aysen',
+              'paihuano': 'paiguano'}.get(comuna, comuna)
     return {
         'region': region,
-        'comuna': slugify(perfil.comuna.nombre_comuna),
-        'distribuidora': slugify(perfil.empresa.nombre_empresa) if perfil.empresa_id else '',
+        'comuna': comuna,
+        'distribuidora': clave_territorial(perfil.empresa.nombre_empresa) if perfil.empresa_id else '',
     }
 
 
-def condiciones_publicadas(perfil):
-    claves = claves_suministro(perfil)
-    filas = consultar('cobertura', {}).get('datos')
-    if not isinstance(filas, list):
+CAMPOS_CONDICION = ('opcion', 'sector', 'red', 'tramo', 'fet')
+ETIQUETAS = {
+    'opcion': ('Tipo de tarifa', 'Usa la opción indicada por tu distribuidora. Si tu boleta la identifica, verifícala allí.'),
+    'sector': ('Sector de tu suministro', 'Confirma con tu distribuidora cuál de estos sectores corresponde a tu suministro.'),
+    'red': ('Tipo de red', 'Si la boleta no identifica tu tipo de conexión, confírmalo con la distribuidora.'),
+    'tramo': ('Promedio mensual del año anterior', 'Revisa los kWh facturados de la vivienda en el año calendario anterior. Divide el total de los doce meses por doce o pide el promedio a tu distribuidora.'),
+    'fet': ('Rango de consumo mensual de la vivienda', 'Usa los kWh facturados en la boleta completa. Este rango se usará para estimar los meses en que siga siendo representativo. Actualízalo si cambia.'),
+}
+REDES = {
+    'BT_AA': 'Alta y baja tensión aéreas',
+    'BT_SA': 'Alta tensión subterránea y baja tensión aérea',
+    'BT_AS': 'Alta tensión aérea y baja tensión subterránea',
+    'BT_SS': 'Alta y baja tensión subterráneas',
+}
+RANGOS = {
+    'tramo': ('Hasta 200', 'Más de 200 a 210', 'Más de 210 a 220', 'Más de 220 a 230',
+              'Más de 230 a 240', 'Más de 240'),
+    'fet': ('Hasta 350', 'Más de 350 a 500', 'Más de 500 a 1.000', 'Más de 1.000 a 5.000', 'Más de 5.000'),
+}
+
+
+def condiciones_vigentes(perfil, dia):
+    guardadas = perfil.condiciones_tarifarias
+    mes = dia.strftime('%Y-%m')
+    condiciones = dict(guardadas.get('suministro', {}))
+    condiciones.update(guardadas.get(mes, {}))
+    if str(dia.year) in guardadas.get('promedio_anual', {}):
+        condiciones['tramo'] = guardadas['promedio_anual'][str(dia.year)]
+    return condiciones
+
+
+def resolver_tarifa(perfil, inicio, fin, kwh=Decimal('0')):
+    suministro = claves_suministro(perfil)
+    if not suministro['distribuidora']:
+        raise TarifaNoDisponible('suministro_pendiente')
+    condiciones = condiciones_vigentes(perfil, inicio)
+    datos = consultar('candidatas', {**suministro, 'mes': inicio.strftime('%Y-%m')})
+    filas = datos.get('datos')
+    if not isinstance(filas, list) or not filas or any(not isinstance(fila, dict) for fila in filas):
         raise TarifaNoDisponible('respuesta_invalida')
-    redes = {
-        'BT_AA': 'Alta y baja tensión aéreas',
-        'BT_SA': 'Alta tensión subterránea y baja tensión aérea',
-        'BT_AS': 'Alta tensión aérea y baja tensión subterránea',
-        'BT_SS': 'Alta y baja tensión subterráneas',
-    }
-    rangos = ('hasta 200', 'más de 200 a 210', 'más de 210 a 220',
-              'más de 220 a 230', 'más de 230 a 240', 'más de 240')
-    resultado = []
+    opciones = []
     for fila in filas:
-        if not isinstance(fila, dict) or any(fila.get(campo) != valor for campo, valor in claves.items()):
-            continue
-        if not all(isinstance(fila.get(campo), str) and fila[campo] for campo in ('id', 'mes', 'opcion', 'red')):
-            raise TarifaNoDisponible('respuesta_invalida')
         tramo = fila.get('tramo')
-        if not re.fullmatch(r'[1-9][0-9]{3}-(0[1-9]|1[0-2])', fila['mes']) or type(tramo) is not int or not 1 <= tramo <= 6:
+        if type(tramo) is not int or not 1 <= tramo <= 6 or any(
+            not isinstance(fila.get(campo), str) or not fila[campo] for campo in ('opcion', 'red')
+        ) or (fila.get('sector') is not None and not isinstance(fila['sector'], str)):
             raise TarifaNoDisponible('respuesta_invalida')
-        resultado.append({
-            **fila, 'red_etiqueta': redes.get(fila['red'], fila['red']),
-            'etr_etiqueta': f'ETR {tramo} ({rangos[tramo - 1]} kWh)',
-        })
-    return resultado
+        if any(fila.get(campo) != valor for campo, valor in condiciones.items()):
+            continue
+        cotizacion = estimar_mes(Decimal('0'), inicio, fin, suministro,
+                                 datos={'version': datos['version'], 'tarifa': fila})
+        firma = (Decimal(cotizacion['precio_kwh']), importe(fila['cargo_fijo'], 'CLP/mes'),
+                 fila['vigente_desde'], fila.get('vigente_hasta'))
+        opciones.append((fila, cotizacion, firma))
+    if not opciones:
+        raise TarifaNoDisponible('condiciones_fuera_de_cobertura')
+    if len({firma for _, _, firma in opciones}) == 1:
+        # Representante documental de resultados idénticos. No confirma una condición.
+        fila, _, _ = min(opciones, key=lambda opcion: opcion[0]['id'])
+        return estimar_mes(kwh, inicio, fin, suministro,
+                           datos={'version': datos['version'], 'tarifa': fila}), None
+    for campo in CAMPOS_CONDICION:
+        grupos = {}
+        for fila, _, firma in opciones:
+            grupos.setdefault(fila.get(campo), set()).add(firma)
+        if len(grupos) <= 1 or len({frozenset(firmas) for firmas in grupos.values()}) == 1:
+            continue
+        if None in grupos:
+            continue
+        valores = sorted(grupos)
+        nombres = ([(valor, f'{RANGOS[campo][valor - 1]} kWh') for valor in valores]
+                   if campo in RANGOS else [(valor, REDES.get(valor, valor)) for valor in valores])
+        titulo, ayuda = ETIQUETAS[campo]
+        return None, {'campo': campo, 'titulo': titulo, 'ayuda': ayuda, 'opciones': nombres}
+    raise TarifaNoDisponible('tarifa_ambigua')
 
 
 def meses_del_periodo(inicio, fin):
@@ -216,14 +277,13 @@ class CostosSuministro:
     def cotizar(self, dia):
         mes = dia.strftime('%Y-%m')
         if mes not in self.tarifas:
-            seleccion = self.perfil.condiciones_tarifarias.get(mes)
             cotizacion = None
-            if seleccion and self.proveedor_disponible:
+            if self.claves['distribuidora'] and self.proveedor_disponible:
                 primero = dia.replace(day=1)
                 ultimo = dia.replace(day=monthrange(dia.year, dia.month)[1])
                 kwh = consumo_periodo(self.perfil.consumo_set, primero, ultimo)
                 try:
-                    cotizacion = estimar_mes(kwh, primero, ultimo, {**self.claves, **seleccion})
+                    cotizacion, _ = resolver_tarifa(self.perfil, primero, ultimo, kwh)
                 except TarifaNoDisponible as exc:
                     self.proveedor_disponible = exc.codigo not in (
                         'proveedor_no_disponible', 'proveedor_sin_configurar', 'respuesta_invalida',
@@ -263,14 +323,19 @@ def estimar_consumos(perfil, datos):
     periodos = []
     for inicio, cierre in meses_del_periodo(datos['desde'], datos['hasta']):
         explicitas = {campo: datos[campo] for campo in ('opcion', 'red', 'tramo', 'fet', 'sector') if campo in datos}
-        condiciones = explicitas or perfil.condiciones_tarifarias.get(inicio.strftime('%Y-%m'))
-        if not condiciones:
-            raise TarifaNoDisponible('condiciones_requeridas')
-        ultimo = inicio.replace(day=monthrange(inicio.year, inicio.month)[1])
-        if consumo_periodo(consumos, inicio.replace(day=1), ultimo) > 350:
-            raise TarifaNoDisponible('condiciones_requeridas')
         kwh = consumo_periodo(consumos, inicio, cierre)
-        periodos.append(estimar_mes(kwh, inicio, cierre, {**claves_suministro(perfil), **condiciones}))
+        ultimo = inicio.replace(day=monthrange(inicio.year, inicio.month)[1])
+        kwh_mes = consumo_periodo(consumos, inicio.replace(day=1), ultimo)
+        if explicitas:
+            cotizacion = estimar_mes(kwh, inicio, cierre, {**claves_suministro(perfil), **explicitas})
+        else:
+            cotizacion, _ = resolver_tarifa(perfil, inicio, cierre, kwh)
+            if cotizacion is None:
+                raise TarifaNoDisponible('condiciones_requeridas')
+        maximo = (350, 500, 1000, 5000, None)[cotizacion['tarifa']['fet'] - 1]
+        if maximo is not None and kwh_mes > maximo:
+            raise TarifaNoDisponible('consumo_fuera_de_rango')
+        periodos.append(cotizacion)
     return {
         'periodos': periodos,
         'total_estimado_clp': str(sum(Decimal(p['total_estimado_clp']) for p in periodos)),

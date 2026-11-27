@@ -7,7 +7,7 @@ const llamar = (ruta, metodo = 'GET') =>
 
 test('cobertura real y cargos contrastados con las publicaciones originales', async () => {
     const cobertura = (await llamar('/cobertura').json()).datos;
-    assert.equal(cobertura.length, 174);
+    assert.ok(cobertura.length > 4000);
     assert.equal(new Set(cobertura.map(t => t.id)).size, cobertura.length);
     assert.equal((await llamar('/fuentes').json()).datos.length, 8);
     const esperados = {
@@ -24,6 +24,24 @@ test('cobertura real y cargos contrastados con las publicaciones originales', as
         assert.deepEqual(tarifa.componentes.map(c => c.valor), variables);
         assert.match(tarifa.fuente.sha256, /^[a-f0-9]{64}$/);
     }
+});
+
+test('candidatas separan sectores, tramos facturados y la región del CUT', async () => {
+    const estado = await llamar('/estado').json();
+    assert.equal(estado.combinaciones, estado.registros * 5);
+    assert.ok(estado.comunas >= 299);
+    const base = '/candidatas?region=biobio&comuna=san-pedro-de-la-paz&distribuidora=cge-distribucion';
+    const { datos } = await llamar(base + '&mes=2026-11').json();
+    assert.equal(new Set(datos.map(t => t.sector)).size, 4);
+    const servicio = datos.find(t => t.sector === 'STxE-2-A' && t.tramo === 1 && t.fet === 5)
+        .componentes.find(cargo => cargo.clave === 'servicio_publico');
+    assert.equal(servicio.valor, '4.084');
+    assert.equal(llamar(base + '&mes=2026-09').status, 404);
+
+    const enel = await llamar('/candidatas?region=metropolitana&comuna=santiago&distribuidora=enel-distribucion-chile&mes=2026-11').json();
+    const tarifa = enel.datos.find(t => t.red === 'BT_AA' && t.tramo === 1 && t.fet === 2);
+    assert.equal(tarifa.componentes.find(cargo => cargo.clave === 'servicio_publico').valor, '1.778');
+    assert.equal((await llamar('/tarifas/' + tarifa.id).json()).tarifa.fet, 2);
 });
 
 test('Santiago usa la columna de su comuna y el pliego de cada mes', async () => {

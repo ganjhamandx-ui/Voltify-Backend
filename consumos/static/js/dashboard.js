@@ -953,7 +953,7 @@ function renderCostKpi(data) {
         );
 
     let costNote =
-        "tarifa aún no configurada";
+        "costo no disponible para el período";
 
     if (hasCost) {
         if (

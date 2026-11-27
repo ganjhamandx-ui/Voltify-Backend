@@ -1249,7 +1249,7 @@
 
                 <form
                     method="POST"
-                    class="configuracion-form"
+                    class="configuracion-form" id="form-configuracion"
                     autocomplete="off"
                 >
 
@@ -1410,7 +1410,7 @@
 
                             </div>
 
-                            <p class="tarifa-descripcion">Consulta la estimación para tu período y suministro.</p>
+                            {% include "resumen_suministro.html" %}
                         </div>
 
                     </div>
@@ -1450,7 +1450,6 @@
 
                 </form>
 
-                {% include "estimacion_configuracion.html" %}
             </section>
 
             <aside class="configuracion-info-card">

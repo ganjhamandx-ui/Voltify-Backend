@@ -5,28 +5,32 @@ Emisor: Grupo Saesa. Paquete de noviembre de 2026 con cuatro libros regulados.
 Origen: https://webserver-websaesa-prd.lfr.cloud/documents/37727/10411315/2026.11.zip/1a7851e8-9c4e-c67b-ff67-160f44c73810?t=1793195198468
 SHA-256: e47160a2ebf28e20007490019bf5d1547f229bca09d26c86e1495ef6822ffc08
 Vigencia desde: 2026-11-01, confirmada en cada hoja de publicación.
-Lectura: ZIP abierto y hojas XLSX leídas. Se incorporaron BT1 y FET 1 de una comuna por empresa, con seis tramos ETR.
+Lectura: ZIP abierto y hojas XLSX leídas. Se incorporaron las columnas BT1 verificables, con los seis tramos ETR y los cinco tramos de recargo de las notas del pliego.
 
 cge-2026-11.pdf
 Emisor: CGE. Alojamiento: avisos legales de El Mostrador.
 Origen: https://legales.elmostrador.cl/c_avisos/imagenes/Tarifas%20de%20Suministro%20El%C3%A9ctrico%20vigentes%20a%20partir%20del%201%20de%20noviembre%202026.pdf
 SHA-256: 41121e797263ac41aae1ddff89d85777d3752adf33bbf900ff02f6e94630d007
 Vigencia desde: 2026-11-01, confirmada en página 1.
-Lectura: PDF de 12 páginas. Se contrastó la matriz BT1 de Alhué y las notas de tramos de la página 3.
+Lectura: PDF de 12 páginas. Se incorporó la matriz BT1 de las páginas 1 a 3, por empresa, comuna, red y sector. Se leyeron los seis tramos ETR y los cinco importes del cargo público.
 
 enel-2026-11.pdf
 Emisor y alojamiento: Enel Distribución Chile S.A.
 Origen: https://www.enel.cl/content/dam/enel-cl/es/personas/informacion-de-utilidad/tarifas-y-reglamentos/tarifas/tarifas-reguladas/2026/Enel%20Distribuci%C3%B3n%20Chile%20SA._Tarifas%20Suministro%20El%C3%A9ctrico%208T_%20VAD%205T%20Noviembre%20de%202026.pdf
 SHA-256: 35e6d1501d88df20bbbbb95b2382612d8432e449b96054ae66f67085ca45808e
 Vigencia desde: 2026-11-01, confirmada en página 1.
-Lectura: PDF de 18 páginas. Descargado desde el enlace publicado mediante navegador, después de un 403 en el acceso directo automatizado. Se leyó BT1 para Cerrillos, BT_AA, FET 1 y seis tramos ETR.
+Lectura: PDF de 18 páginas. Descargado desde el enlace publicado mediante navegador, después de un 403 en el acceso directo automatizado. Se leyeron las columnas BT1 verificables de las páginas 1 y 2, cuatro redes, seis tramos ETR y cinco tramos de recargo.
 
 enel-2026-09.pdf y enel-2026-10.pdf
 Emisor y alojamiento: Enel Distribución Chile S.A., sección Tarifas suministro eléctrico.
 Enlace de publicación: https://www.enel.cl/es/clientes/tarifas-y-regulacion/tarifas.html
 Septiembre SHA-256: 27b65928d47c34d46da4afa25c094734432be860750dac31e1deddb6a4d3ab17
 Octubre SHA-256: 62a87e9def3aa2f5ed4347166eccd23d037388965f246b7b1d6f1199d19a08a3
-Vigencia desde 2026-09-01 y 2026-10-01, respectivamente. Páginas 1 y 2: Cerrillos y Santiago, BT1, cuatro redes, seis tramos ETR y FET 1.
+Vigencia desde 2026-09-01 y 2026-10-01, respectivamente. Páginas 1 y 2: columnas BT1 verificables, cuatro redes, seis tramos ETR y cinco tramos de recargo.
 
-Territorio: etiquetas de las matrices de suministro y comprobación por comuna en los Reportes Comunales de la Biblioteca del Congreso Nacional. Las claves de máquina son identificadores propios de Voltify.
-https://www.bcn.cl/siit/reportescomunales/index.html
+CUT_2018_v04.xls
+Origen: https://www.subdere.gov.cl/sites/default/files/documentos/CUT_2018_v04.xls
+SHA-256: d1b7fc3abb93cea3d115861579297d8bbdc9a7c762c958e646cd01b804df1ea0
+Se cruzan los nombres de las comunas y los códigos CUT para determinar la región. Las claves de las rutas son propias de Voltify.
+
+Exclusiones: Tiltil en Enel tiene dos columnas BT1 con precios distintos y encabezados idénticos sin identificación de sector. No se importan otras opciones de tarifa ni meses sin pliego validado. La importación actual de CGE y Grupo Saesa se limita a noviembre; se conservan los tres meses de Enel.

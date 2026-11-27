@@ -1,0 +1,49 @@
+<div id="resumen-suministro">
+    <p class="tarifa-descripcion" id="estado-tarifa" role="status" aria-live="polite">{{ estado_tarifa }}</p>
+    <div id="datos-tarifa">
+        {% if cotizacion_actual %}
+            <div class="resumen-tarifa-estado">
+                <strong>{{ usuario.empresa }}</strong>
+                <span>{{ usuario.comuna.nombre_comuna }}</span>
+            </div>
+            <div class="resumen-tarifa-valores">
+                <div class="resumen-tarifa-fila">
+                    <span>Precio variable</span>
+                    <strong>{{ cotizacion_actual.precio_kwh }} CLP/kWh</strong>
+                </div>
+                <div class="resumen-tarifa-fila">
+                    <span>Cargo fijo</span>
+                    <strong>{{ cotizacion_actual.tarifa.cargo_fijo.valor }} CLP/mes</strong>
+                </div>
+                <div class="resumen-tarifa-fila">
+                    <span>Período publicado</span>
+                    <strong>{{ cotizacion_actual.desde }} a {{ cotizacion_actual.hasta }}</strong>
+                </div>
+            </div>
+            <details>
+                <summary>Ver fuente y condiciones</summary>
+                <p class="tarifa-descripcion">{{ cotizacion_actual.tarifa.opcion }} · {{ cotizacion_actual.tarifa.fuente.titulo }}
+                    · {{ cotizacion_actual.tarifa.fuente.hoja }}.</p>
+                <p class="tarifa-descripcion">El recargo se estima con el rango de consumo de la vivienda que confirmaste. El consumo de artefactos no representa la boleta completa.</p>
+                <p><a href="{{ cotizacion_actual.tarifa.fuente.url }}">Consultar pliego publicado</a></p>
+                <button type="submit" name="revisar_tarifa" value="fet" class="configuracion-cancelar">Actualizar rango de consumo</button>
+                <button type="submit" name="revisar_tarifa" value="todas" class="configuracion-cancelar">Revisar condiciones</button>
+            </details>
+        {% elif aclaracion %}
+            <div class="configuracion-field">
+                <input type="hidden" name="campo_tarifa" value="{{ aclaracion.campo }}">
+                <label for="valor-tarifa">{{ aclaracion.titulo }}</label>
+                <select id="valor-tarifa" name="valor_tarifa" aria-describedby="ayuda-tarifa">
+                    <option value="">Selecciona si conoces el dato</option>
+                    {% for valor, etiqueta in aclaracion.opciones %}
+                        <option value="{{ valor }}">{{ etiqueta }}</option>
+                    {% endfor %}
+                </select>
+                <p id="ayuda-tarifa" class="tarifa-descripcion">{{ aclaracion.ayuda }}</p>
+            </div>
+        {% endif %}
+        {% if not cotizacion_actual and usuario.condiciones_tarifarias %}
+            <button type="submit" name="revisar_tarifa" value="todas" class="configuracion-cancelar">Revisar condiciones guardadas</button>
+        {% endif %}
+    </div>
+</div>
