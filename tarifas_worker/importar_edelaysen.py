@@ -33,7 +33,7 @@ def importar(archivo):
             fuente, tarifas = extraer(hoja, suministro, titulo, hashlib.sha256(contenido).hexdigest())
             fuentes.append(fuente)
             registros.extend(tarifas)
-    return {'version': '2026-11-27.1', 'fuentes': fuentes, 'tarifas': registros}
+    return {'version': '2026-11-27.2', 'fuentes': fuentes, 'tarifas': registros}
 
 
 def extraer(hoja, suministro, titulo, hash_zip):

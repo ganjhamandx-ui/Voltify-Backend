@@ -54,39 +54,64 @@ def registro(fuente, comuna, nombre, distribuidora, red, tramo, fijo, componente
     }
 
 
-def importar_enel(archivo):
-    texto = PdfReader(archivo).pages[0].extract_text()
-    if not all(dato in texto for dato in ('Cerrillos Cerro Navia Colina', 'noviembre-2026', 'Página 1 de 18')):
-        raise ValueError('Cambió la cabecera o vigencia de Enel.')
-    f = fuente(archivo, 'enel-2026-11', 'Enel Distribución Chile', ENEL_URL)
-    lineas = texto.splitlines()
+PERIODOS_ENEL = {'09': 'Septiembre', '10': 'Octubre', '11': 'Noviembre'}
 
-    def valor(texto_fila, columna=1):
-        fila = next(linea for linea in lineas if texto_fila in linea and decimales(linea))
-        valores = decimales(fila)
-        if len(valores) != 34:
-            raise ValueError(f'Cambió la matriz Enel: {texto_fila}')
-        return valores[columna]
 
-    fijo = cargo('administracion', valor('Cargo fijo mensual'), 'Cargo fijo mensual',
-                 'p. 1 Cerrillos, cargo fijo', 'CLP/mes')
-    comunes = [
-        cargo('servicio_publico', valor('según tramo de consumo)', 0), 'Cargo por servicio público',
-              'p. 1 Cerrillos, servicio público, exento', impuesto='exento'),
-        cargo('transporte', valor('Transporte de electricidad (2)'), 'Transporte de electricidad',
-              'p. 1 Cerrillos, subtotal (2)'),
-        cargo('energia', valor('Cargo por energía ($/kWh)'), 'Cargo por energía', 'p. 1 Cerrillos, cargo (3)'),
-        cargo('compras_potencia', valor('Cargo por compras de potencia ($/kWh)'),
-              'Cargo por compras de potencia', 'p. 1 Cerrillos, cargo (4)'),
-    ]
-    return f, [
-        registro(f, 'cerrillos', 'Cerrillos', 'enel-distribucion-chile', 'BT_AA', tramo, fijo, [
-            *comunes,
-            cargo('distribucion_etr', valor(f'BT_AA T{tramo} '), 'Potencia base en distribución',
-                  f'p. 1 Cerrillos, cargo (5), BT_AA T{tramo}'),
-        ])
-        for tramo in range(1, 7)
-    ]
+def importar_enel(archivo, mes='11'):
+    nombre_mes = PERIODOS_ENEL[mes]
+    periodo = f'2026-{mes}'
+    pdf = PdfReader(archivo)
+    texto_publicacion = pdf.pages[0].extract_text()
+    if not all(dato in texto_publicacion.lower() for dato in (f'{nombre_mes.lower()}-2026', 'página 1 de 18')):
+        raise ValueError('Cambió la vigencia de Enel.')
+    f = fuente(archivo, f'enel-{periodo}', 'Enel Distribución Chile', ENEL_URL.replace('Noviembre', nombre_mes))
+    f.update(titulo=f'Tarifas de Suministro Eléctrico, {nombre_mes.lower()} de 2026', hoja='Páginas 1 y 2')
+    registros = []
+    # Página 2: Santiago es el 14.º par neto/bruto, entre San Ramón y Tiltil.
+    for pagina, comuna, nombre, encabezado, columna in (
+        (1, 'cerrillos', 'Cerrillos', 'Cerrillos Cerro Navia Colina', 0),
+        (2, 'santiago', 'Santiago', 'San Ramón Santiago Tiltil Tiltil Vitacura', 26),
+    ):
+        texto = pdf.pages[pagina - 1].extract_text()
+        if encabezado not in texto or f'Página {pagina} de 18' not in texto:
+            raise ValueError(f'Cambió el encabezado de Enel: {nombre}')
+        lineas = texto.splitlines()
+        ubicacion = f'p. {pagina} {nombre}'
+
+        def valor(texto_fila, bruto=True):
+            fila = next(linea for linea in lineas if texto_fila in linea and decimales(linea))
+            valores = decimales(fila)
+            if len(valores) != 34:
+                raise ValueError(f'Cambió la matriz Enel: {texto_fila}')
+            return valores[columna + int(bruto)]
+
+        fijo = cargo('administracion', valor('Cargo fijo mensual'), 'Cargo fijo mensual',
+                     f'{ubicacion}, cargo fijo', 'CLP/mes')
+        comunes = [
+            cargo('servicio_publico', valor('según tramo de consumo)', bruto=False), 'Cargo por servicio público',
+                  f'{ubicacion}, servicio público, exento', impuesto='exento'),
+            cargo('transporte', valor('Transporte de electricidad (2)'), 'Transporte de electricidad',
+                  f'{ubicacion}, subtotal (2)'),
+            cargo('energia', valor('Cargo por energía ($/kWh)'), 'Cargo por energía', f'{ubicacion}, cargo (3)'),
+            cargo('compras_potencia', valor('Cargo por compras de potencia ($/kWh)'),
+                  'Cargo por compras de potencia', f'{ubicacion}, cargo (4)'),
+        ]
+        for red in ('BT_AA', 'BT_SA', 'BT_AS', 'BT_SS'):
+            for tramo in range(1, 7):
+                tarifa = registro(f, comuna, nombre, 'enel-distribucion-chile', red, tramo, fijo, [
+                    *comunes,
+                    cargo('distribucion_etr', valor(f'{red} T{tramo} '), 'Potencia base en distribución',
+                          f'{ubicacion}, cargo (5), {red} T{tramo}'),
+                ])
+                tarifa.update(
+                    id=f'enel-distribucion-chile-{comuna}-bt1-{red.lower()}-etr{tramo}-fet1-{periodo}',
+                    vigente_desde=f'{periodo}-01', mes_revisado=periodo,
+                )
+                # Preserva el identificador público ya utilizado para Cerrillos.
+                if mes == '11' and comuna == 'cerrillos' and red == 'BT_AA':
+                    tarifa['id'] = f'enel-distribucion-chile-cerrillos-bt1-etr{tramo}-fet1-2026-11'
+                registros.append(tarifa)
+    return f, registros
 
 
 def importar_cge(archivo):
@@ -121,9 +146,12 @@ def importar_cge(archivo):
 
 
 def incorporar(catalogo, directorio):
-    for importar, nombre in (
-        (importar_enel, 'enel-2026-11.pdf'), (importar_cge, 'cge-2026-11.pdf'),
-    ):
-        f, tarifas = importar(Path(directorio) / nombre)
+    directorio = Path(directorio)
+    publicaciones = [importar_cge(directorio / 'cge-2026-11.pdf')]
+    for mes in PERIODOS_ENEL:
+        archivo = directorio / f'enel-2026-{mes}.pdf'
+        if mes == '11' or archivo.exists():
+            publicaciones.append(importar_enel(archivo, mes))
+    for f, tarifas in publicaciones:
         catalogo['fuentes'].append(f)
         catalogo['tarifas'].extend(tarifas)

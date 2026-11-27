@@ -1622,37 +1622,6 @@
                             <span>{{ usuario.comuna.nombre_comuna }}</span>
 
                         </div>
-                                                {% if tarifa_actual.disponible %}
-
-                            <div class="resumen-tarifa-valores">
-
-                                <div class="resumen-tarifa-fila">
-
-                                    <span>
-                                        Precio variable
-                                    </span>
-
-                                    <strong>
-                                        ${{ tarifa_actual.valor_kwh|floatformat:2 }}/kWh
-                                    </strong>
-
-                                </div>
-
-                                <div class="resumen-tarifa-fila">
-
-                                    <span>
-                                        Cargo fijo mensual
-                                    </span>
-
-                                    <strong>
-                                        ${{ tarifa_actual.cargo_fijo_mensual|floatformat:2 }}
-                                    </strong>
-
-                                </div>
-
-                            </div>
-
-                        {% endif %}
 
                     </div>
 

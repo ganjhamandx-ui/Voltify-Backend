@@ -55,6 +55,7 @@ class EmpresaElectrica(models.Model):
 
 # Guarda los datos principales de cada usuario de Voltify
 class Usuario(models.Model):
+    condiciones_tarifarias = models.JSONField(default=dict, blank=True)
     id_usuario = models.AutoField(
         primary_key=True,
         db_column='ID_USUARIO'

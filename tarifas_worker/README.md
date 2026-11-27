@@ -4,9 +4,9 @@ Servicio público de solo lectura desarrollado para Voltify. El código y los da
 
 URL base verificada [voltify-backend-tarifas-es4.tarifas-worker.workers.dev](https://voltify-backend-tarifas-es4.tarifas-worker.workers.dev/v1/estado).
 
-## Cobertura de la versión 2026-11-27.1
+## Cobertura de la versión 2026-11-27.2
 
-Vigencia publicada desde el 1 de noviembre de 2026. Se limita la consulta al mes revisado, con seis tramos ETR y FET 1 hasta 350 kWh mensuales del suministro. ETR corresponde al promedio mensual del año calendario anterior. Cada combinación requiere la red indicada. El suministro de Alhué también requiere el sector tarifario exacto.
+Enel cubre septiembre, octubre y noviembre de 2026 para Santiago y Cerrillos, con cuatro redes BT. El resto del catálogo cubre noviembre de 2026. Se limita la consulta al mes revisado, con seis tramos ETR y FET 1 hasta 350 kWh mensuales del suministro. ETR corresponde al promedio mensual del año calendario anterior. Cada combinación requiere la red indicada. El suministro de Alhué también requiere el sector tarifario exacto.
 
 | Comuna | Región | Distribuidora | Red | Opción |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Vigencia publicada desde el 1 de noviembre de 2026. Se limita la consulta al mes
 | Ancud | Los Lagos | Saesa | Aéreo | BT1 |
 | Alto Bío Bío | Biobío | Frontel | Aéreo | BT1 |
 | Frutillar | Los Lagos | Luz Osorno | Aéreo | BT1 |
-| Cerrillos | Metropolitana | Enel Distribución Chile | BT_AA | BT1 |
+| Cerrillos y Santiago | Metropolitana | Enel Distribución Chile | BT_AA, BT_SA, BT_AS, BT_SS | BT1 |
 | Alhué | Metropolitana | CGE Distribución | Aéreo, STxE-6-A | BT1 |
 
 Quedan fuera los meses aún sin importar, las demás comunas, redes, opciones y tramos FET. La comuna en el catálogo acredita una combinación publicada en el pliego. La identificación del suministro debe contrastarse con la información de la distribuidora.

@@ -1077,7 +1077,8 @@
                             </strong>
 
                             <p>
-                                Incluye energía y cargo fijo mensual.
+                                Energía ${{ costo_energia_mes|floatformat:0 }}
+                                + cargo fijo prorrateado ${{ cargo_fijo_mes|floatformat:0 }}.
                             </p>
 
                         {% else %}
@@ -1087,7 +1088,7 @@
                             </strong>
 
                             <p>
-                                No existe una tarifa configurada.
+                                Costo no disponible para el período. Revisa las condiciones en Configuración.
                             </p>
 
                         {% endif %}

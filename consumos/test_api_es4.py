@@ -109,6 +109,25 @@ class ApiES4Tests(TestCase):
             self.assertEqual(respuesta.status_code, 302)
             self.assertEqual(self.cliente.get(url).status_code, esperado)
 
+    def test_alta_administrativa_reacciona_a_add_con_el_mismo_jwt(self):
+        self.cuenta.username = 'gestor.avanzado'
+        self.cuenta.is_staff = True
+        self.cuenta.save()
+        self.token()
+        permiso = Permission.objects.get(content_type__app_label='consumos', codename='add_artefacto')
+        datos = {'nombre_artefacto': 'Alta asignada', 'potencia_nominal_w': '400',
+                 'propietario': self.otro.pk}
+        url = '/api/v1/artefactos/'
+        self.grupo.permissions.remove(permiso)
+        self.assertEqual(self.cliente.post(url, datos).status_code, 403)
+        self.grupo.permissions.add(permiso)
+        alta = self.cliente.post(url, datos)
+        self.assertEqual(alta.status_code, 201, alta.data)
+        registro = Artefacto.objects.get(pk=alta.data['id_artefacto'])
+        self.assertEqual(registro.usuario, self.otro)
+        self.grupo.permissions.remove(permiso)
+        self.assertEqual(self.cliente.post(url, datos).status_code, 403)
+
     def test_caida_proveedor_ignora_precios_local_y_manual(self):
         self.perfil.usar_tarifa_manual = True
         self.perfil.valor_kwh_manual = Decimal('0.01')

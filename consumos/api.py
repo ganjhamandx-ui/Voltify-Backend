@@ -55,6 +55,9 @@ class DatosPropios:
 
 
 class ArtefactoSerializer(serializers.ModelSerializer):
+    propietario = serializers.PrimaryKeyRelatedField(
+        queryset=Usuario.objects.all(), source='usuario', required=False, write_only=True,
+    )
     potencia_nominal_w = serializers.DecimalField(
         max_digits=10, decimal_places=2, min_value=Decimal('0.01'),
     )
@@ -63,9 +66,16 @@ class ArtefactoSerializer(serializers.ModelSerializer):
         model = Artefacto
         fields = (
             'id_artefacto', 'nombre_artefacto', 'categoria', 'marca', 'modelo',
-            'potencia_nominal_w', 'monitoreando', 'fecha_registro',
+            'potencia_nominal_w', 'monitoreando', 'fecha_registro', 'propietario',
         )
         read_only_fields = ('id_artefacto', 'monitoreando', 'fecha_registro')
+
+    def get_fields(self):
+        fields = super().get_fields()
+        request = self.context.get('request')
+        if not request or not request.user.is_staff or request.method != 'POST':
+            fields.pop('propietario')
+        return fields
 
 
 class ConsumoSerializer(serializers.ModelSerializer):
@@ -80,9 +90,15 @@ class ArtefactoViewSet(DatosPropios, viewsets.ModelViewSet):
     serializer_class = ArtefactoSerializer
 
     def perform_create(self, serializer):
+        perfil = serializer.validated_data.get('usuario')
+        if self.request.user.is_staff and perfil is not None:
+            serializer.save(usuario=perfil, fecha_registro=timezone.now())
+            return
         try:
             perfil = Usuario.objects.get(correo__iexact=self.request.user.get_username())
         except (Usuario.DoesNotExist, Usuario.MultipleObjectsReturned):
+            if self.request.user.is_staff:
+                raise serializers.ValidationError({'propietario': 'Selecciona un perfil Voltify existente.'}) from None
             raise exceptions.PermissionDenied('La cuenta requiere un perfil Voltify asociado.') from None
         serializer.save(usuario=perfil, fecha_registro=timezone.now())
 
@@ -102,9 +118,9 @@ class ConsumoViewSet(DatosPropios, viewsets.ReadOnlyModelViewSet):
 class EstimacionSerializer(serializers.Serializer):
     desde = serializers.DateField()
     hasta = serializers.DateField()
-    opcion = serializers.ChoiceField(choices=['BT1', 'BT1a'])
-    red = serializers.CharField(max_length=40)
-    tramo = serializers.IntegerField(min_value=1, max_value=6)
+    opcion = serializers.ChoiceField(choices=['BT1', 'BT1a'], required=False)
+    red = serializers.CharField(max_length=40, required=False)
+    tramo = serializers.IntegerField(min_value=1, max_value=6, required=False)
     fet = serializers.IntegerField(min_value=1, max_value=5, required=False)
     sector = serializers.CharField(max_length=40, required=False)
 

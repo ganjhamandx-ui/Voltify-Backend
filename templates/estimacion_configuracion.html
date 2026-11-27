@@ -1,12 +1,34 @@
 <form method="post" class="tarifa-seccion">
     {% csrf_token %}
+    <input type="hidden" name="accion" value="confirmar_tarifa">
+    <h4>Condiciones del suministro</h4>
+    <p class="tarifa-descripcion">Selecciona la combinación de tu suministro para cada mes. ETR corresponde al promedio mensual del año calendario anterior. FET 1 corresponde a un consumo mensual del suministro de hasta 350 kWh.</p>
+    {% if error_catalogo_tarifa %}<p role="alert">{{ error_catalogo_tarifa }}</p>{% endif %}
+    {% if opciones_tarifa %}
+        <div class="configuracion-field">
+            <label for="ficha-tarifa">Mes y condiciones publicadas</label>
+            <select id="ficha-tarifa" name="ficha" required>
+                <option value="">Selecciona una opción</option>
+                {% for ficha in opciones_tarifa %}
+                    <option value="{{ ficha.id }}">{{ ficha.mes }} · {{ ficha.opcion }} · {{ ficha.red_etiqueta }}{% if ficha.sector %} · sector {{ ficha.sector }}{% endif %} · {{ ficha.etr_etiqueta }} · FET {{ ficha.fet }}{% if ficha.confirmada %} (confirmada){% endif %}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="configuracion-guardar" type="submit">Confirmar condiciones</button>
+    {% elif not error_catalogo_tarifa %}
+        <p role="status">No hay cobertura publicada para este suministro.</p>
+    {% endif %}
+    {% if cotizacion_actual %}
+        <p>Tarifa del mes actual: {{ cotizacion_actual.precio_kwh }} CLP/kWh · cargo fijo {{ cotizacion_actual.tarifa.cargo_fijo.valor }} CLP/mes.</p>
+    {% else %}
+        <p>Tarifa del mes actual no disponible.</p>
+    {% endif %}
+</form>
+<form method="post" class="tarifa-seccion">
+    {% csrf_token %}
     <input type="hidden" name="accion" value="estimar">
     <h4>Consultar estimación eléctrica</h4>
-    <p class="tarifa-descripcion">
-        Usa la opción, red y sector indicados para tu suministro.
-        ETR corresponde al promedio mensual del año calendario anterior.
-        La consulta actual cubre FET 1, hasta 350 kWh mensuales del suministro.
-    </p>
+    <p class="tarifa-descripcion">Se usan las condiciones confirmadas para cada mes.</p>
     <div class="configuracion-field">
         <label for="estimacion-desde">Desde</label>
         <input id="estimacion-desde" type="date" name="desde" value="{{ datos_estimacion.desde }}" required>
@@ -15,29 +37,6 @@
         <label for="estimacion-hasta">Hasta</label>
         <input id="estimacion-hasta" type="date" name="hasta" value="{{ datos_estimacion.hasta }}" required>
     </div>
-    <div class="configuracion-field">
-        <label for="estimacion-opcion">Opción tarifaria</label>
-        <select id="estimacion-opcion" name="opcion" required>
-            <option value="">Selecciona una opción</option>
-            <option value="BT1" {% if datos_estimacion.opcion == 'BT1' %}selected{% endif %}>BT1</option>
-        </select>
-    </div>
-    <div class="configuracion-field">
-        <label for="estimacion-red">Red publicada</label>
-        <input id="estimacion-red" name="red" maxlength="40" value="{{ datos_estimacion.red }}" required>
-    </div>
-    <div class="configuracion-field">
-        <label for="estimacion-tramo">Tramo ETR</label>
-        <input id="estimacion-tramo" name="tramo" type="number" min="1" max="6" value="{{ datos_estimacion.tramo }}" required>
-    </div>
-    <div class="configuracion-field">
-        <label for="estimacion-sector">Sector tarifario, si corresponde</label>
-        <input id="estimacion-sector" name="sector" maxlength="40" value="{{ datos_estimacion.sector }}">
-    </div>
-    <label>
-        <input type="checkbox" name="fet" value="1" {% if datos_estimacion.fet == '1' %}checked{% endif %} required>
-        Confirmo que corresponde al tramo FET 1 del suministro.
-    </label>
     <button class="configuracion-guardar" type="submit">Consultar estimación</button>
     {% if error_estimacion %}<p class="campo-error" role="alert">{{ error_estimacion }}</p>{% endif %}
     {% if estimacion %}

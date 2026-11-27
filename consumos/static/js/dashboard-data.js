@@ -44,7 +44,7 @@ const sourceConsumptions = Array.isArray(
                 0,
             parsedDate:
                 new Date(
-                    item.fecha
+                    item.fecha.slice(0, 19)
                 )
         }))
         .filter(
@@ -75,34 +75,11 @@ const sourceMeta = (
     ? dashboardSource.meta
     : {};
 
-const tariffRate =
-    Number(
-        sourceTariff.valor_kwh
-    );
+const tarifasMensuales = dashboardSource.tarifas_mensuales ?? {};
 
-const monthlyFixedCharge =
-    Number(
-        sourceTariff.cargo_fijo_mensual
-    );
-
-const tariffAvailable = (
-    sourceTariff.disponible
-    ===
-    true
-    &&
-    Number.isFinite(
-        tariffRate
-    )
-    &&
-    tariffRate > 0
-    &&
-    Number.isFinite(
-        monthlyFixedCharge
-    )
-    &&
-    monthlyFixedCharge >= 0
-);
-
+function claveMes(dia) {
+    return dia.getFullYear() + "-" + String(dia.getMonth() + 1).padStart(2, "0");
+}
 
 function startOfDay(date) {
     const result =
@@ -223,54 +200,25 @@ function calculateChange(
 }
 
 
-function calculateEnergyCost(
-    consumption
-) {
-    if (
-        !tariffAvailable
-    ) {
-        return null;
+function costosPeriodo(items, start, end) {
+    // Los rangos son días de Santiago con fin exclusivo.
+    const hasta = new Date(Math.min(end, tomorrowStart));
+    if (start >= hasta) return null;
+    let variable = 0;
+    let fijo = 0;
+    for (let dia = start; dia < hasta;) {
+        const siguiente = addMonths(startOfMonth(dia), 1);
+        const cierre = new Date(Math.min(siguiente, hasta));
+        const tarifa = tarifasMensuales[claveMes(dia)];
+        if (!tarifa) return null;
+        const kwh = sumConsumptions(items.filter(item => item.parsedDate >= dia && item.parsedDate < cierre));
+        const dias = Math.round((cierre - dia) / 86400000);
+        variable += Math.round(kwh * Number(tarifa.variable) * 100);
+        fijo += Math.round(Number(tarifa.fijo) * dias / addDays(siguiente, -1).getDate() * 100);
+        dia = cierre;
     }
-
-    return Number(
-        (
-            consumption
-            *
-            tariffRate
-        ).toFixed(2)
-    );
+    return { variable: variable / 100, fijo: fijo / 100, total: (variable + fijo) / 100 };
 }
-
-
-function calculateBillTotal(
-    consumption,
-    fixedChargeMonths
-) {
-    if (
-        !tariffAvailable
-    ) {
-        return null;
-    }
-
-    const energyCost =
-        consumption
-        *
-        tariffRate;
-
-    const fixedCost =
-        monthlyFixedCharge
-        *
-        fixedChargeMonths;
-
-    return Number(
-        (
-            energyCost
-            +
-            fixedCost
-        ).toFixed(2)
-    );
-}
-
 
 function buildMonthlyGoal() {
     if (
@@ -281,8 +229,7 @@ function buildMonthlyGoal() {
         return null;
     }
 
-    const currentDate =
-        new Date();
+    const currentDate = now;
 
     const metaMonth =
         Number(
@@ -383,14 +330,10 @@ function buildMonthlyGoal() {
         )
         &&
         costTarget > 0
-        &&
-        tariffAvailable
     ) {
-        const monthlyBill =
-            calculateBillTotal(
-                monthlyConsumption,
-                1
-            );
+        const monthlyBill = costosPeriodo(
+            filterConsumptions(currentMonthStart, tomorrowStart), currentMonthStart, currentMonthEnd
+        )?.total ?? null;
 
         if (
             monthlyBill
@@ -489,7 +432,7 @@ function shortMonthLabel(date) {
 }
 
 
-function buildAppliances(items) {
+function buildAppliances(items, start, end) {
     const totals =
         new Map();
 
@@ -517,10 +460,11 @@ function buildAppliances(items) {
                         ||
                         "Otros",
 
-                    consumption:
-                        0
+                    consumption: 0,
+                    items: []
                 };
 
+            current.items.push(item);
             current.consumption +=
                 item.consumo_kwh;
 
@@ -559,10 +503,7 @@ function buildAppliances(items) {
                             .toFixed(2)
                     ),
 
-                estimatedCost:
-                    calculateEnergyCost(
-                        item.consumption
-                    )
+                estimatedCost: costosPeriodo(item.items, start, end)?.variable ?? null
             })
         );
 }
@@ -1113,8 +1054,6 @@ function buildTrend(
             let itemEnd;
             let label;
 
-            let fixedChargeMonths =
-                0;
 
             if (
                 unitType
@@ -1178,36 +1117,15 @@ function buildTrend(
                         itemStart
                     );
 
-                fixedChargeMonths =
-                    1;
             }
 
-            const consumption =
-                Number(
-                    sumConsumptions(
-                        filterConsumptions(
-                            itemStart,
-                            itemEnd
-                        )
-                    ).toFixed(2)
-                );
-
+            const items = filterConsumptions(itemStart, new Date(Math.min(itemEnd, tomorrowStart)));
+            const costos = costosPeriodo(items, itemStart, itemEnd);
             return {
-                day:
-                    label,
-
-                consumption,
-
-                cost:
-                    calculateEnergyCost(
-                        consumption
-                    ),
-
-                billCost:
-                    calculateBillTotal(
-                        consumption,
-                        fixedChargeMonths
-                    )
+                day: label,
+                consumption: Number(sumConsumptions(items).toFixed(2)),
+                cost: costos?.variable ?? null,
+                billCost: costos?.total ?? null
             };
         }
     );
@@ -1221,8 +1139,7 @@ function makePeriodData({
     previousEnd,
     mainSeries,
     trend,
-    comparison,
-    fixedChargeMonths
+    comparison
 }) {
     const currentItems =
         filterConsumptions(
@@ -1246,40 +1163,15 @@ function makePeriodData({
             previousItems
         );
 
-    const currentEnergyCost =
-        calculateEnergyCost(
-            currentTotal
-        );
-
-    const previousEnergyCost =
-        calculateEnergyCost(
-            previousTotal
-        );
-
-    const currentBillTotal =
-        calculateBillTotal(
-            currentTotal,
-            fixedChargeMonths
-        );
-
-    const previousBillTotal =
-        calculateBillTotal(
-            previousTotal,
-            fixedChargeMonths
-        );
-
-    const fixedChargeApplied =
-        tariffAvailable
-
-            ? Number(
-                (
-                    monthlyFixedCharge
-                    *
-                    fixedChargeMonths
-                ).toFixed(2)
-            )
-
-            : null;
+    const costo = costosPeriodo(currentItems, start, end);
+    const anterior = costosPeriodo(previousItems, previousStart, previousEnd);
+    const currentEnergyCost = costo?.variable ?? null;
+    const previousEnergyCost = anterior?.variable ?? null;
+    const currentBillTotal = costo?.total ?? null;
+    const previousBillTotal = anterior?.total ?? null;
+    const fixedChargeApplied = costo?.fijo ?? null;
+    const tariffAvailable = costo !== null;
+    const tarifa = tarifasMensuales[claveMes(start)];
 
     return {
         consumptionToday:
@@ -1329,7 +1221,6 @@ function makePeriodData({
 
         fixedChargeApplied,
 
-        fixedChargeMonths,
 
         tariff: {
             available:
@@ -1340,15 +1231,8 @@ function makePeriodData({
                 ||
                 "sin_configurar",
 
-            rate:
-                tariffAvailable
-                    ? tariffRate
-                    : null,
-
-            monthlyFixedCharge:
-                tariffAvailable
-                    ? monthlyFixedCharge
-                    : null,
+            rate: tarifa && claveMes(start) === claveMes(addDays(end, -1)) ? Number(tarifa.variable) : null,
+            monthlyFixedCharge: tarifa && claveMes(start) === claveMes(addDays(end, -1)) ? Number(tarifa.fijo) : null,
 
             company:
                 sourceTariff.empresa
@@ -1375,7 +1259,7 @@ function makePeriodData({
 
         appliances:
             buildAppliances(
-                currentItems
+                currentItems, start, end
             ),
 
         trend,
@@ -1385,8 +1269,7 @@ function makePeriodData({
 }
 
 
-const now =
-    new Date();
+const now = dashboardSource.fecha_local ? new Date(dashboardSource.fecha_local + "T00:00:00") : new Date();
 
 const todayStart =
     startOfDay(

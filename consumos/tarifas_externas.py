@@ -2,13 +2,15 @@
 import json
 import re
 from calendar import monthrange
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from django.conf import settings
+from django.db.models import Sum
+from django.utils import timezone
 from django.utils.text import slugify
 
 
@@ -86,14 +88,15 @@ def importe(cargo, unidad):
     return valor
 
 
-def estimar_mes(kwh, inicio, fin, suministro):
+def estimar_mes(kwh, inicio, fin, suministro, *, datos=None):
     """Prorratea el cargo fijo por días calendario; fin es inclusivo."""
     if inicio > fin or (inicio.year, inicio.month) != (fin.year, fin.month):
         raise ValueError('El intervalo debe pertenecer a un mismo mes.')
     if not kwh.is_finite() or kwh < 0:
         raise ValueError('El consumo debe ser no negativo.')
     mes = inicio.strftime('%Y-%m')
-    datos = consultar('tarifas', {**suministro, 'mes': mes})
+    if datos is None:
+        datos = consultar('tarifas', {**suministro, 'mes': mes})
     try:
         tarifa = datos['tarifa']
         desde = date.fromisoformat(tarifa['vigente_desde'])
@@ -148,29 +151,126 @@ def estimar_mes(kwh, inicio, fin, suministro):
     }
 
 
-def estimar_consumos(perfil, datos):
-    from django.db.models import Sum
-
-    from .models import Consumo
-
-    suministro = {
-        'region': slugify(perfil.comuna.region),
+def claves_suministro(perfil):
+    region = slugify(perfil.comuna.region)
+    if region == 'region-metropolitana-de-santiago':
+        region = 'metropolitana'
+    return {
+        'region': region,
         'comuna': slugify(perfil.comuna.nombre_comuna),
-        'distribuidora': slugify(perfil.empresa.nombre_empresa),
-        **{campo: datos[campo] for campo in ('opcion', 'red', 'tramo', 'fet', 'sector') if campo in datos},
+        'distribuidora': slugify(perfil.empresa.nombre_empresa) if perfil.empresa_id else '',
     }
-    consumos = Consumo.objects.filter(usuario=perfil)
-    inicio, fin = datos['desde'], datos['hasta']
-    periodos = []
+
+
+def condiciones_publicadas(perfil):
+    claves = claves_suministro(perfil)
+    filas = consultar('cobertura', {}).get('datos')
+    if not isinstance(filas, list):
+        raise TarifaNoDisponible('respuesta_invalida')
+    redes = {
+        'BT_AA': 'Alta y baja tensión aéreas',
+        'BT_SA': 'Alta tensión subterránea y baja tensión aérea',
+        'BT_AS': 'Alta tensión aérea y baja tensión subterránea',
+        'BT_SS': 'Alta y baja tensión subterráneas',
+    }
+    rangos = ('hasta 200', 'más de 200 a 210', 'más de 210 a 220',
+              'más de 220 a 230', 'más de 230 a 240', 'más de 240')
+    resultado = []
+    for fila in filas:
+        if not isinstance(fila, dict) or any(fila.get(campo) != valor for campo, valor in claves.items()):
+            continue
+        if not all(isinstance(fila.get(campo), str) and fila[campo] for campo in ('id', 'mes', 'opcion', 'red')):
+            raise TarifaNoDisponible('respuesta_invalida')
+        tramo = fila.get('tramo')
+        if not re.fullmatch(r'[1-9][0-9]{3}-(0[1-9]|1[0-2])', fila['mes']) or type(tramo) is not int or not 1 <= tramo <= 6:
+            raise TarifaNoDisponible('respuesta_invalida')
+        resultado.append({
+            **fila, 'red_etiqueta': redes.get(fila['red'], fila['red']),
+            'etr_etiqueta': f'ETR {tramo} ({rangos[tramo - 1]} kWh)',
+        })
+    return resultado
+
+
+def meses_del_periodo(inicio, fin):
     while inicio <= fin:
         cierre = min(fin, inicio.replace(day=monthrange(inicio.year, inicio.month)[1]))
-        kwh = consumos.filter(fecha__date__range=(inicio, cierre)).aggregate(
-            total=Sum('consumo_kwh', default=Decimal('0')),
-        )['total']
-        periodos.append(estimar_mes(kwh, inicio, cierre, suministro))
-        if cierre == fin:
-            break
-        inicio = date.fromordinal(cierre.toordinal() + 1)
+        yield inicio, cierre
+        inicio = cierre + timedelta(days=1)
+
+
+def consumo_periodo(consumos, inicio, fin):
+    return consumos.filter(fecha__date__range=(inicio, fin)).aggregate(
+        total=Sum('consumo_kwh', default=Decimal('0')),
+    )['total']
+
+
+class CostosSuministro:
+    """Resuelve cada mes una vez por pantalla; no persiste importes como tarifa."""
+
+    def __init__(self, perfil):
+        self.perfil = perfil
+        self.claves = claves_suministro(perfil)
+        self.tarifas = {}
+        self.proveedor_disponible = True
+
+    def cotizar(self, dia):
+        mes = dia.strftime('%Y-%m')
+        if mes not in self.tarifas:
+            seleccion = self.perfil.condiciones_tarifarias.get(mes)
+            cotizacion = None
+            if seleccion and self.proveedor_disponible:
+                primero = dia.replace(day=1)
+                ultimo = dia.replace(day=monthrange(dia.year, dia.month)[1])
+                kwh = consumo_periodo(self.perfil.consumo_set, primero, ultimo)
+                try:
+                    cotizacion = estimar_mes(kwh, primero, ultimo, {**self.claves, **seleccion})
+                except TarifaNoDisponible as exc:
+                    self.proveedor_disponible = exc.codigo not in (
+                        'proveedor_no_disponible', 'proveedor_sin_configurar', 'respuesta_invalida',
+                    )
+            self.tarifas[mes] = cotizacion
+        return self.tarifas[mes]
+
+    def variable(self, consumo):
+        cotizacion = self.cotizar(timezone.localtime(consumo.fecha).date())
+        if cotizacion is not None:
+            return consumo.consumo_kwh * Decimal(cotizacion['precio_kwh'])
+        return None
+
+    def periodo(self, consumos, inicio, fin):
+        """Suma el variable y un fijo prorrateado por cada mes tocado."""
+        if inicio is None or inicio > fin:
+            return None, None, None
+        variable = Decimal('0')
+        fijo = Decimal('0')
+        for desde, hasta in meses_del_periodo(inicio, fin):
+            cotizacion = self.cotizar(desde)
+            if cotizacion is None:
+                return None, None, None
+            kwh = consumo_periodo(consumos, desde, hasta)
+            variable += (kwh * Decimal(cotizacion['precio_kwh'])).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+            fijo_mensual = importe(cotizacion['tarifa']['cargo_fijo'], 'CLP/mes')
+            dias = (hasta - desde).days + 1
+            fijo += (fijo_mensual * dias /
+                     monthrange(desde.year, desde.month)[1]).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        return variable, fijo, variable + fijo
+
+
+def estimar_consumos(perfil, datos):
+    from .models import Consumo
+
+    consumos = Consumo.objects.filter(usuario=perfil)
+    periodos = []
+    for inicio, cierre in meses_del_periodo(datos['desde'], datos['hasta']):
+        explicitas = {campo: datos[campo] for campo in ('opcion', 'red', 'tramo', 'fet', 'sector') if campo in datos}
+        condiciones = explicitas or perfil.condiciones_tarifarias.get(inicio.strftime('%Y-%m'))
+        if not condiciones:
+            raise TarifaNoDisponible('condiciones_requeridas')
+        ultimo = inicio.replace(day=monthrange(inicio.year, inicio.month)[1])
+        if consumo_periodo(consumos, inicio.replace(day=1), ultimo) > 350:
+            raise TarifaNoDisponible('condiciones_requeridas')
+        kwh = consumo_periodo(consumos, inicio, cierre)
+        periodos.append(estimar_mes(kwh, inicio, cierre, {**claves_suministro(perfil), **condiciones}))
     return {
         'periodos': periodos,
         'total_estimado_clp': str(sum(Decimal(p['total_estimado_clp']) for p in periodos)),

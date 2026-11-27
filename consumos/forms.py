@@ -1,7 +1,6 @@
 from django import forms
 from django.contrib.admin.forms import AdminAuthenticationForm
 from django.core.exceptions import ValidationError
-from django.utils.text import slugify
 
 from .models import (
     Artefacto,
@@ -10,7 +9,7 @@ from .models import (
     MetaMensual,
     Usuario,
 )
-from .tarifas_externas import TarifaNoDisponible, territorios
+from .tarifas_externas import TarifaNoDisponible, claves_suministro, territorios
 
 
 MENSAJE_CREDENCIALES_INVALIDAS = 'Acceso no autorizado.'
@@ -56,7 +55,8 @@ class FormularioSuministro(forms.ModelForm):
                 self.instance.comuna.region, self.instance.comuna.nombre_comuna,
                 self.instance.empresa.nombre_empresa,
             )
-            self.actual = tuple(map(slugify, nombres))
+            claves = claves_suministro(self.instance)
+            self.actual = (claves['region'], claves['comuna'], claves['distribuidora'])
             self.catalogo.setdefault(self.actual, nombres)
             self.initial.update(zip(('region', 'comuna', 'empresa'), self.actual))
         for indice, campo in enumerate(('region', 'comuna', 'empresa')):
@@ -77,6 +77,7 @@ class FormularioSuministro(forms.ModelForm):
         perfil = super().save(commit=False)
         claves = tuple(self.cleaned_data[campo] for campo in ('region', 'comuna', 'empresa'))
         if claves != self.actual:
+            perfil.condiciones_tarifarias = {}
             region, comuna, empresa = self.catalogo[claves]
             perfil.comuna = Comuna.objects.filter(
                 region__iexact=region, nombre_comuna__iexact=comuna,

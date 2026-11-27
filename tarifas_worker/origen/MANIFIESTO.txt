@@ -21,7 +21,12 @@ SHA-256: 35e6d1501d88df20bbbbb95b2382612d8432e449b96054ae66f67085ca45808e
 Vigencia desde: 2026-11-01, confirmada en página 1.
 Lectura: PDF de 18 páginas. Descargado desde el enlace publicado mediante navegador, después de un 403 en el acceso directo automatizado. Se leyó BT1 para Cerrillos, BT_AA, FET 1 y seis tramos ETR.
 
-Enel septiembre y octubre de 2026: enlaces oficiales localizados. Dos intentos de descarga en navegador agotaron el tiempo. Los períodos no se incorporan a la versión 2026-11-27.1.
+enel-2026-09.pdf y enel-2026-10.pdf
+Emisor y alojamiento: Enel Distribución Chile S.A., sección Tarifas suministro eléctrico.
+Enlace de publicación: https://www.enel.cl/es/clientes/tarifas-y-regulacion/tarifas.html
+Septiembre SHA-256: 27b65928d47c34d46da4afa25c094734432be860750dac31e1deddb6a4d3ab17
+Octubre SHA-256: 62a87e9def3aa2f5ed4347166eccd23d037388965f246b7b1d6f1199d19a08a3
+Vigencia desde 2026-09-01 y 2026-10-01, respectivamente. Páginas 1 y 2: Cerrillos y Santiago, BT1, cuatro redes, seis tramos ETR y FET 1.
 
 Territorio: etiquetas de las matrices de suministro y comprobación por comuna en los Reportes Comunales de la Biblioteca del Congreso Nacional. Las claves de máquina son identificadores propios de Voltify.
 https://www.bcn.cl/siit/reportescomunales/index.html

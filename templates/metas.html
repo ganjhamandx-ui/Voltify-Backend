@@ -1011,9 +1011,8 @@
 
                             <p>
                                 Voltify suma el consumo registrado durante
-                                el mes actual. Para el costo utiliza el precio
-                                variable por kWh configurado y agrega el cargo
-                                fijo mensual una sola vez.
+                                el mes actual. Usa la tarifa confirmada y prorratea
+                                el cargo fijo según los días calendario transcurridos.
                             </p>
 
                             {% if tarifa_disponible %}
@@ -1035,7 +1034,7 @@
                                     <div class="meta-tarifa-line">
 
                                         <span>
-                                            Cargo fijo mensual
+                                            Cargo fijo prorrateado
                                         </span>
 
                                         <strong>

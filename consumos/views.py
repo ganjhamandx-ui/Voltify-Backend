@@ -1,3 +1,5 @@
+from calendar import monthrange
+from decimal import Decimal
 from datetime import date, datetime, timedelta
 from functools import wraps
 import secrets
@@ -17,7 +19,7 @@ from django.core.mail import send_mail
 from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.db import transaction
-from django.db.models import Q, Sum
+from django.db.models import Max, Min, Q, Sum
 from django.shortcuts import render, redirect
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -45,7 +47,10 @@ from .models import (
     RecuperacionContrasena,
     Usuario,
 )
-from .tarifas_externas import TarifaNoDisponible, estimar_consumos
+from .tarifas_externas import (
+    CostosSuministro, TarifaNoDisponible, claves_suministro, condiciones_publicadas,
+    estimar_consumos, estimar_mes, importe, meses_del_periodo,
+)
 
 
 # Los consumos historicos se conservan aunque el artefacto sea eliminado
@@ -118,19 +123,10 @@ def usuario_voltify_requerido(view_func):
     return wrapper
 
 
-def obtener_tarifa_usuario(usuario):
-    """Las vistas antiguas muestran kWh mientras se integra el cálculo por período."""
-    return {
-        'disponible': False,
-        'fuente': 'sin_configurar',
-        'valor_kwh': None,
-        'cargo_fijo_mensual': None,
-        'empresa': usuario.empresa.nombre_empresa if usuario.empresa_id else '',
-        'comuna': usuario.comuna.nombre_comuna,
-    }
+def intervalo_consumo(costos, consumos, inicio, fin):
+    return costos.periodo(consumos, inicio.date(), fin.date() - timedelta(days=1))
 
 
-# Prepara los datos principales que utiliza el dashboard
 @never_cache
 @usuario_voltify_requerido
 def inicio(request):
@@ -184,34 +180,27 @@ def inicio(request):
         else:
             # Obtiene la informacion tarifaria del usuario para el dashboard
 
-            tarifa_info = obtener_tarifa_usuario(
-                usuario
-            )
-
-            dashboard_data['tarifa'] = {
-                'disponible': tarifa_info['disponible'],
-                'fuente': tarifa_info['fuente'],
-                'valor_kwh': (
-                    float(tarifa_info['valor_kwh'])
-                    if tarifa_info['valor_kwh'] is not None
-                    else None
-                ),
-                'cargo_fijo_mensual': (
-                    float(
-                        tarifa_info[
-                            'cargo_fijo_mensual'
-                        ]
-                    )
-                    if tarifa_info[
-                        'cargo_fijo_mensual'
-                    ] is not None
-                    else None
-                ),
-                'empresa': tarifa_info['empresa'],
-                'comuna': tarifa_info['comuna'],
-            }
-
             hoy = timezone.localdate()
+            costos = CostosSuministro(usuario)
+            mes_base = hoy.replace(day=1)
+            primer_mes = (mes_base - timedelta(days=1)).replace(day=1)
+            for _ in range(4):
+                primer_mes = (primer_mes - timedelta(days=1)).replace(day=1)
+            tarifas = {}
+            for desde, _ in meses_del_periodo(primer_mes, hoy):
+                cotizacion = costos.cotizar(desde)
+                if cotizacion is not None:
+                    tarifas[desde.strftime('%Y-%m')] = {
+                        'variable': cotizacion['precio_kwh'],
+                        'fijo': str(importe(cotizacion['tarifa']['cargo_fijo'], 'CLP/mes')),
+                    }
+            dashboard_data['tarifas_mensuales'] = tarifas
+            dashboard_data['fecha_local'] = hoy.isoformat()
+            dashboard_data['tarifa'] = {
+                'fuente': 'externa',
+                'empresa': usuario.empresa.nombre_empresa if usuario.empresa_id else '',
+                'comuna': usuario.comuna.nombre_comuna,
+            }
 
             # Obtiene la meta correspondiente al mes actual
             meta_actual = (
@@ -1101,13 +1090,42 @@ def configuracion(request):
     estimacion = None
     datos_estimacion = {}
     error_estimacion = ''
+    opciones_tarifa = []
+    error_catalogo = ''
+    if usuario.empresa_id:
+        try:
+            opciones_tarifa = sorted(condiciones_publicadas(usuario), key=lambda fila: fila['id'])
+        except TarifaNoDisponible:
+            error_catalogo = 'No se pudo consultar el catálogo tarifario. Reintenta más tarde.'
+    if request.method == 'POST' and request.POST.get('accion') == 'confirmar_tarifa':
+        seleccion = next((fila for fila in opciones_tarifa if fila['id'] == request.POST.get('ficha')), None)
+        if seleccion is None:
+            error_catalogo = error_catalogo or 'Selecciona una combinación publicada para tu suministro.'
+        else:
+            mes = seleccion['mes']
+            condiciones = {campo: seleccion[campo] for campo in ('opcion', 'red', 'tramo', 'fet', 'sector')
+                           if seleccion.get(campo) is not None}
+            primero = date.fromisoformat(mes + '-01')
+            ultimo = primero.replace(day=monthrange(primero.year, primero.month)[1])
+            try:
+                estimar_mes(Decimal('0'), primero, ultimo, {**claves_suministro(usuario), **condiciones})
+            except TarifaNoDisponible:
+                error_catalogo = 'La combinación ya no está disponible. Vuelve a consultar el catálogo.'
+            else:
+                with transaction.atomic():
+                    perfil = Usuario.objects.select_for_update().get(pk=usuario.pk)
+                    if claves_suministro(perfil) != claves_suministro(usuario):
+                        messages.error(request, 'El suministro cambió. Confirma de nuevo la tarifa.')
+                    else:
+                        perfil.condiciones_tarifarias[mes] = condiciones
+                        perfil.save(update_fields=['condiciones_tarifarias'])
+                        messages.success(request, f'Condiciones confirmadas para {mes}.')
+                return redirect('configuracion')
+
     if request.method == 'POST' and request.POST.get('accion') == 'estimar':
         form = ConfiguracionUsuarioForm(instance=usuario)
         datos_estimacion = request.POST
-        parametros = {
-            clave: request.POST[clave]
-            for clave in EstimacionSerializer().fields if request.POST.get(clave)
-        }
+        parametros = {clave: request.POST.get(clave) for clave in ('desde', 'hasta')}
         serializer = EstimacionSerializer(data=parametros)
         if not usuario.empresa_id:
             error_estimacion = 'Guarda una distribuidora para consultar la tarifa.'
@@ -1120,7 +1138,7 @@ def configuracion(request):
                 error_estimacion = 'Tarifa no disponible para esas condiciones. Revisa los datos o reintenta.'
             else:
                 EstimacionTarifaria.objects.create(usuario=usuario, resultado=estimacion)
-    elif request.method == 'POST':
+    elif request.method == 'POST' and request.POST.get('accion') != 'confirmar_tarifa':
         form = ConfiguracionUsuarioForm(
             request.POST,
             instance=usuario
@@ -1190,18 +1208,20 @@ def configuracion(request):
             instance=usuario
         )
 
-    # Obtiene la tarifa que corresponde a la configuración actual
-    tarifa_info = obtener_tarifa_usuario(
-        usuario
-    )
+    cotizacion_actual = CostosSuministro(usuario).cotizar(timezone.localdate())
+    for ficha in opciones_tarifa:
+        guardada = usuario.condiciones_tarifarias.get(ficha['mes'], {})
+        ficha['confirmada'] = bool(guardada) and all(ficha.get(clave) == valor for clave, valor in guardada.items())
 
     data = {
         'usuario': usuario,
         'form': form,
-        'tarifa_actual': tarifa_info,
         'estimacion': estimacion,
         'datos_estimacion': datos_estimacion,
         'error_estimacion': error_estimacion,
+        'opciones_tarifa': opciones_tarifa,
+        'error_catalogo_tarifa': error_catalogo,
+        'cotizacion_actual': cotizacion_actual,
         'activa': 'configuracion',
     }
 
@@ -2079,32 +2099,16 @@ def lista_consumos(request):
         consumos.first()
     )
 
-    tarifa_info = obtener_tarifa_usuario(
-        usuario
-    )
-
-    tarifa_disponible = (
-        tarifa_info[
-            'disponible'
-        ]
-    )
-
-    valor_kwh = (
-        tarifa_info[
-            'valor_kwh'
-        ]
-        if tarifa_disponible
-        else None
-    )
-
-    costo_energia_total = None
-
-    if tarifa_disponible:
-        costo_energia_total = (
-            consumo_total
-            *
-            valor_kwh
-        )
+    costos = CostosSuministro(usuario)
+    if periodo == 'todos':
+        fechas = consumos.aggregate(primera=Min('fecha'), ultima=Max('fecha'))
+        desde = timezone.localtime(fechas['primera']).date() if fechas['primera'] else None
+        hasta = timezone.localtime(fechas['ultima']).date() if fechas['ultima'] else hoy
+    else:
+        desde = (inicio_hoy if periodo == 'hoy' else inicio_periodo).date()
+        hasta = hoy
+    costo_energia_total, _, _ = costos.periodo(consumos, desde, hasta)
+    tarifa_disponible = costo_energia_total is not None
 
     # Divide el historial en páginas de 30 registros
     paginador = Paginator(
@@ -2122,15 +2126,8 @@ def lista_consumos(request):
 
     # Calcula datos adicionales para cada consumo mostrado
     for consumo in pagina_consumos:
-        consumo.costo_energia_estimado = None
+        consumo.costo_energia_estimado = costos.variable(consumo)
         consumo.fecha_eliminacion_historial = None
-
-        if tarifa_disponible:
-            consumo.costo_energia_estimado = (
-                consumo.consumo_kwh
-                *
-                valor_kwh
-            )
 
         # Identifica si el artefacto asociado ya fue eliminado
         consumo.artefacto_eliminado = (
@@ -2159,7 +2156,6 @@ def lista_consumos(request):
         'tarifa_disponible': (
             tarifa_disponible
         ),
-        'tarifa_actual': tarifa_info,
         'costo_energia_total': (
             costo_energia_total
         ),
@@ -2360,34 +2356,11 @@ def consejos(request):
             1
         )
 
-    # Obtiene la tarifa para calcular el costo estimado mensual
-    tarifa_info = obtener_tarifa_usuario(
-        usuario
+    costos = CostosSuministro(usuario)
+    costo_energia, cargo_fijo_mes, costo_total_mes = costos.periodo(
+        usuario.consumo_set.all(), hoy.replace(day=1), hoy,
     )
-
-    tarifa_disponible = tarifa_info[
-        'disponible'
-    ]
-
-    costo_energia = None
-    costo_total_mes = None
-
-    if tarifa_disponible:
-        costo_energia = (
-            consumo_total_mes
-            *
-            tarifa_info[
-                'valor_kwh'
-            ]
-        )
-
-        costo_total_mes = (
-            costo_energia
-            +
-            tarifa_info[
-                'cargo_fijo_mensual'
-            ]
-        )
+    tarifa_disponible = costo_total_mes is not None
 
     try:
         # Busca la meta correspondiente al mes actual
@@ -2841,6 +2814,8 @@ def consejos(request):
         'consumo_total_mes': consumo_total_mes,
         'tarifa_disponible': tarifa_disponible,
         'costo_total_mes': costo_total_mes,
+        'costo_energia_mes': costo_energia,
+        'cargo_fijo_mes': cargo_fijo_mes,
         'mayor_consumidor': mayor_consumidor,
         'porcentaje_mayor_consumidor': (
             porcentaje_mayor_consumidor
@@ -3020,37 +2995,11 @@ def metas(request):
             consumo.consumo_kwh
         )
 
-    tarifa_info = obtener_tarifa_usuario(
-        usuario
+    costos = CostosSuministro(usuario)
+    costo_energia, cargo_fijo_aplicado, costo_total = costos.periodo(
+        usuario.consumo_set.all(), hoy.replace(day=1), hoy,
     )
-
-    tarifa_disponible = tarifa_info[
-        'disponible'
-    ]
-
-    costo_energia = None
-    cargo_fijo_aplicado = None
-    costo_total = None
-
-    # Calcula el costo de energía y suma el cargo fijo una sola vez
-    if tarifa_disponible:
-        costo_energia = (
-            consumo_total
-            *
-            tarifa_info[
-                'valor_kwh'
-            ]
-        )
-
-        cargo_fijo_aplicado = tarifa_info[
-            'cargo_fijo_mensual'
-        ]
-
-        costo_total = (
-            costo_energia
-            +
-            cargo_fijo_aplicado
-        )
+    tarifa_disponible = costo_total is not None
 
     # Comprueba qué tipos de meta fueron definidos por el usuario
     meta_consumo_definida = (
@@ -3143,7 +3092,6 @@ def metas(request):
             cargo_fijo_aplicado
         ),
         'costo_total': costo_total,
-        'tarifa_actual': tarifa_info,
         'tarifa_disponible': (
             tarifa_disponible
         ),
@@ -3418,7 +3366,6 @@ def reportes(request):
         )
 
         dias_periodo = 1
-        meses_cargo_fijo = 0
 
     elif periodo == 'semana':
         inicio_periodo = (
@@ -3451,7 +3398,6 @@ def reportes(request):
         )
 
         dias_periodo = 7
-        meses_cargo_fijo = 0
 
     elif periodo == 'tres_meses':
         inicio_mes_actual = crear_fecha_local(
@@ -3498,7 +3444,6 @@ def reportes(request):
             'equivalente anterior'
         )
 
-        meses_cargo_fijo = 3
 
     else:
         periodo = 'mes'
@@ -3549,7 +3494,6 @@ def reportes(request):
             'avance del mes anterior'
         )
 
-        meses_cargo_fijo = 1
 
     # Filtra los consumos del período actual
     consumos = (
@@ -3584,41 +3528,12 @@ def reportes(request):
             'en el período anterior'
         )
 
-    # Obtiene la tarifa necesaria para calcular costos
-    tarifa_info = obtener_tarifa_usuario(
-        usuario
+    costos = CostosSuministro(usuario)
+    costo_energia, cargo_fijo_aplicado, costo_total = intervalo_consumo(
+        costos, consumos, inicio_periodo, fin_periodo,
     )
-
-    tarifa_disponible = tarifa_info[
-        'disponible'
-    ]
-
-    valor_kwh = (
-        tarifa_info[
-            'valor_kwh'
-        ]
-        if tarifa_disponible
-        else None
-    )
-
-    cargo_fijo_mensual = (
-        tarifa_info[
-            'cargo_fijo_mensual'
-        ]
-        if tarifa_disponible
-        else None
-    )
-
+    tarifa_disponible = costo_total is not None
     consumo_total = 0
-
-    costo_energia = (
-        0
-        if tarifa_disponible
-        else None
-    )
-
-    cargo_fijo_aplicado = None
-    costo_total = None
     cantidad_registros = 0
 
     # Prepara el detalle y el resumen de consumo por artefacto
@@ -3638,20 +3553,7 @@ def reportes(request):
             1
         )
 
-        costo_consumo = None
-
-        if tarifa_disponible:
-            costo_consumo = (
-                consumo.consumo_kwh
-                *
-                valor_kwh
-            )
-
-            costo_energia = (
-                costo_energia
-                +
-                costo_consumo
-            )
+        costo_consumo = costos.variable(consumo)
 
         categoria = (
             consumo.categoria_nombre
@@ -3717,62 +3619,13 @@ def reportes(request):
             }
         )
 
-    # Aplica el cargo fijo según la cantidad de meses del período
-    if tarifa_disponible:
-        cargo_fijo_aplicado = (
-            cargo_fijo_mensual
-            *
-            meses_cargo_fijo
-        )
-
-        costo_total = (
-            costo_energia
-            +
-            cargo_fijo_aplicado
-        )
-
     consumo_total_anterior = None
-    costo_energia_anterior = None
-    cargo_fijo_anterior = None
-    costo_total_anterior = None
-
-    # Calcula los totales correspondientes al período anterior
+    costo_energia_anterior = cargo_fijo_anterior = costo_total_anterior = None
     if comparacion_disponible:
-        consumo_total_anterior = 0
-
-        if tarifa_disponible:
-            costo_energia_anterior = 0
-
-        for consumo in consumos_anterior:
-            consumo_total_anterior = (
-                consumo_total_anterior
-                +
-                consumo.consumo_kwh
-            )
-
-            if tarifa_disponible:
-                costo_energia_anterior = (
-                    costo_energia_anterior
-                    +
-                    (
-                        consumo.consumo_kwh
-                        *
-                        valor_kwh
-                    )
-                )
-
-        if tarifa_disponible:
-            cargo_fijo_anterior = (
-                cargo_fijo_mensual
-                *
-                meses_cargo_fijo
-            )
-
-            costo_total_anterior = (
-                costo_energia_anterior
-                +
-                cargo_fijo_anterior
-            )
+        consumo_total_anterior = consumos_anterior.aggregate(total=Sum('consumo_kwh'))['total']
+        costo_energia_anterior, cargo_fijo_anterior, costo_total_anterior = intervalo_consumo(
+            costos, consumos_anterior, inicio_anterior, fin_anterior,
+        )
 
     # Identifica el artefacto con mayor consumo y mayor costo
     mayor_consumidor_nombre = (
@@ -3907,11 +3760,7 @@ def reportes(request):
         'sin_datos'
     )
 
-    if (
-        tarifa_disponible
-        and
-        comparacion_disponible
-    ):
+    if costo_total is not None and costo_total_anterior is not None:
         variacion_costo = 0
 
         estado_variacion_costo = (
@@ -3978,16 +3827,7 @@ def reportes(request):
             1
         )
 
-        costo_alerta = None
-
-        if tarifa_disponible:
-            costo_alerta = (
-                alerta
-                .consumo
-                .consumo_kwh
-                *
-                valor_kwh
-            )
+        costo_alerta = costos.variable(alerta.consumo)
 
         alertas_detalle.append(
             {
@@ -4024,9 +3864,7 @@ def reportes(request):
         'cargo_fijo_aplicado': (
             cargo_fijo_aplicado
         ),
-        'meses_cargo_fijo': meses_cargo_fijo,
         'costo_total': costo_total,
-        'tarifa_actual': tarifa_info,
         'tarifa_disponible': tarifa_disponible,
         'cantidad_registros': cantidad_registros,
         'promedio_diario': promedio_diario,

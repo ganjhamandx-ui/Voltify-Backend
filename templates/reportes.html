@@ -1076,20 +1076,10 @@
                                 ${{ costo_total|floatformat:0 }}
                             </strong>
 
-                            {% if meses_cargo_fijo > 0 %}
-
-                                <p>
-                                    Energía ${{ costo_energia|floatformat:0 }}
-                                    + cargo fijo ${{ cargo_fijo_aplicado|floatformat:0 }}.
-                                </p>
-
-                            {% else %}
-
-                                <p>
-                                    Costo energético según la tarifa actual.
-                                </p>
-
-                            {% endif %}
+                            <p>
+                                Energía ${{ costo_energia|floatformat:0 }}
+                                + cargo fijo prorrateado ${{ cargo_fijo_aplicado|floatformat:0 }}.
+                            </p>
 
                         {% else %}
 
@@ -1098,7 +1088,7 @@
                             </strong>
 
                             <p>
-                                Configura una tarifa para calcular costos.
+                                Costo no disponible para el período. Revisa las condiciones en Configuración.
                             </p>
 
                         {% endif %}
@@ -1265,7 +1255,7 @@
                                         ${{ costo_total|floatformat:0 }}
                                     </strong>
 
-                                    {% if comparacion_disponible %}
+                                    {% if costo_total_anterior is not None %}
 
                                         <p>
                                             Período anterior:
@@ -1298,7 +1288,7 @@
 
                                         <p>
                                             Período anterior:
-                                            Sin datos suficientes
+                                            Costo no disponible
                                         </p>
 
                                         <p class="estado-igual">
@@ -1793,38 +1783,9 @@
                     {% if tarifa_disponible %}
 
                         <p>
-                            Los consumos se obtienen desde las mediciones
-                            almacenadas en Voltify. Los costos utilizan la
-                            tarifa actual configurada para el usuario:
-                            ${{ tarifa_actual.valor_kwh|floatformat:2 }}
-                            por kWh y un cargo fijo mensual de
-                            ${{ tarifa_actual.cargo_fijo_mensual|floatformat:0 }}.
-
-                            {% if meses_cargo_fijo > 0 %}
-
-                                Para {{ periodo_texto|lower }} se aplican
-                                {{ meses_cargo_fijo }}
-
-                                {% if meses_cargo_fijo == 1 %}
-
-                                    cargo fijo mensual.
-
-                                {% else %}
-
-                                    cargos fijos mensuales.
-
-                                {% endif %}
-
-                            {% else %}
-
-                                En este período no se agrega cargo fijo.
-
-                            {% endif %}
-
-                            Los costos por artefacto, registro y alerta
-                            corresponden solamente al consumo energético;
-                            el cargo fijo se suma una sola vez al total del
-                            hogar por cada mes considerado.
+                            Cada mes usa su tarifa confirmada. El cargo fijo se
+                            prorratea según los días calendario del período en ese mes.
+                            Los costos por artefacto, registro y alerta incluyen el componente variable.
                         </p>
 
                     {% else %}

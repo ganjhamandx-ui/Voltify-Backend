@@ -1533,7 +1533,7 @@
 
                                             <td>
 
-                                                {% if tarifa_disponible %}
+                                                {% if consumo.costo_energia_estimado is not None %}
 
                                                     <span class="costo-registro">
                                                         ${{ consumo.costo_energia_estimado|floatformat:0 }}
