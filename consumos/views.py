@@ -184,13 +184,17 @@ def inicio(request):
             for _ in range(4):
                 primer_mes = (primer_mes - timedelta(days=1)).replace(day=1)
             tarifas = {}
-            for desde, _ in meses_del_periodo(primer_mes, hoy):
-                cotizacion = costos.cotizar(desde)
+            for desde, _ in reversed(list(meses_del_periodo(primer_mes, hoy))):
+                cotizacion, motivo, campo = costos.resultado_mes(desde)
+                mes = desde.strftime('%Y-%m')
                 if cotizacion is not None:
-                    tarifas[desde.strftime('%Y-%m')] = {
+                    tarifas[mes] = {
+                        'estado': 'disponible',
                         'variable': cotizacion['precio_kwh'],
                         'fijo': str(importe(cotizacion['tarifa']['cargo_fijo'], 'CLP/mes')),
                     }
+                else:
+                    tarifas[mes] = {'estado': motivo, 'campo': campo}
             dashboard_data['tarifas_mensuales'] = tarifas
             dashboard_data['fecha_local'] = hoy.isoformat()
             dashboard_data['tarifa'] = {
@@ -1105,13 +1109,7 @@ def configuracion(request):
                     if campo == 'tramo':
                         nuevas.setdefault('promedio_anual', {})[str(hoy.year)] = opciones[valor]
                     elif campo == 'fet':
-                        if revision_fet or 'rangos_consumo' in nuevas or any(
-                            isinstance(condicion, dict) and 'fet' in condicion
-                            for condicion in anteriores.values()
-                        ):
-                            nuevas.setdefault('rangos_consumo', {})[mes] = opciones[valor]
-                        else:
-                            nuevas.setdefault('suministro', {})['fet'] = opciones[valor]
+                        nuevas.setdefault('rangos_consumo', {})[mes] = opciones[valor]
                     else:
                         nuevas.setdefault('suministro', {})[campo] = opciones[valor]
                     usuario.condiciones_tarifarias = nuevas

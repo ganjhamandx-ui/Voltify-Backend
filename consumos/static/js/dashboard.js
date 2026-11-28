@@ -683,6 +683,12 @@ function countUp(
 }
 
 
+const formatoCostoCLP = new Intl.NumberFormat("es-CL", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
+
+
 function countUpCLP(
     element,
     finalValue
@@ -733,14 +739,7 @@ function countUpCLP(
             *
             eased;
 
-        element.textContent =
-            "$"
-            +
-            Math.round(
-                current
-            ).toLocaleString(
-                "es-CL"
-            );
+        element.textContent = "$" + formatoCostoCLP.format(current);
 
         if (
             progress < 1
@@ -913,6 +912,26 @@ function renderConsumptionKpi(data) {
 }
 
 
+function motivoCosto({ estado, campo }) {
+    const campos = {
+        opcion: "tipo de tarifa", red: "tipo de red", sector: "sector del suministro",
+        tramo: "promedio del año anterior", fet: "rango de consumo"
+    };
+    const motivos = {
+        suministro_pendiente: "falta guardar el suministro",
+        condiciones_requeridas: campos[campo] ? `falta confirmar el ${campos[campo]}` : "faltan datos del suministro",
+        sin_cobertura: "sin tarifa publicada",
+        condiciones_fuera_de_cobertura: "sin tarifa para las condiciones guardadas",
+        tarifa_ambigua: "la tarifa no se pudo identificar",
+        consumo_fuera_de_rango: "el consumo supera el rango confirmado",
+        proveedor_no_disponible: "proveedor no disponible",
+        proveedor_sin_configurar: "proveedor no disponible",
+        respuesta_invalida: "respuesta del proveedor inválida"
+    };
+    return motivos[estado] ?? "estado de la tarifa no disponible";
+}
+
+
 function renderCostKpi(data) {
     const card =
         document.getElementById(
@@ -954,6 +973,7 @@ function renderCostKpi(data) {
 
     let costNote =
         "costo no disponible para el período";
+    let action = "";
 
     if (hasCost) {
         if (
@@ -963,27 +983,8 @@ function renderCostKpi(data) {
             !==
             null
         ) {
-            const energyCost =
-                Math.round(
-                    Number(
-                        data.energyCost
-                    )
-                    ||
-                    0
-                ).toLocaleString(
-                    "es-CL"
-                );
-
-            const fixedCharge =
-                Math.round(
-                    Number(
-                        data.fixedChargeApplied
-                    )
-                    ||
-                    0
-                ).toLocaleString(
-                    "es-CL"
-                );
+            const energyCost = formatoCostoCLP.format(data.energyCost);
+            const fixedCharge = formatoCostoCLP.format(data.fixedChargeApplied);
 
             costNote =
                 currentPeriod
@@ -997,6 +998,19 @@ function renderCostKpi(data) {
         } else {
             costNote =
                 "costo energético estimado";
+        }
+    } else if (data.pendientesTarifa.length) {
+        const formatoMes = new Intl.DateTimeFormat("es-CL", { month: "long", year: "numeric" });
+        costNote = data.pendientesTarifa.map(pendiente => {
+            const mes = formatoMes.format(new Date(pendiente.mes + "-01T00:00:00"));
+            return `${mes}: ${motivoCosto(pendiente)}`;
+        }).join(" · ");
+        if (currentPeriod !== "month" && dashboardData.month.costAvailable) {
+            action = '<p class="kpi-note"><button type="button" class="period-button" id="costViewMonth">Ver mes actual</button></p>';
+        } else if (dashboardData.month.pendientesTarifa.some(({ estado }) =>
+            ["suministro_pendiente", "condiciones_requeridas", "consumo_fuera_de_rango",
+                "condiciones_fuera_de_cobertura"].includes(estado))) {
+            action = '<p class="kpi-note"><a href="/configuracion/#resumen-suministro">Revisar suministro</a></p>';
         }
     }
 
@@ -1078,11 +1092,16 @@ function renderCostKpi(data) {
                 <p class="kpi-note">
                     ${costNote}
                 </p>
+                ${action}
 
             </div>
 
         </div>
     `;
+
+    card.querySelector("#costViewMonth")?.addEventListener("click", () => {
+        document.querySelector('.period-button[data-period="month"]')?.click();
+    });
 
     if (hasCost) {
         countUpCLP(

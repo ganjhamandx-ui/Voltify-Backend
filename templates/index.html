@@ -1,4 +1,4 @@
-{% load static %}
+{% load static dashboard_static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -2111,10 +2111,10 @@ public-body
         {% csrf_token %}
     </form>
 
-    <script src="{% static 'js/dashboard-data.js' %}">
+    <script src="{% dashboard_static 'js/dashboard-data.js' %}">
     </script>
 
-    <script src="{% static 'js/dashboard.js' %}">
+    <script src="{% dashboard_static 'js/dashboard.js' %}">
     </script>
 
 {% endif %}

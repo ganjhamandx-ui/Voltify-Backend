@@ -9,11 +9,11 @@
             <div class="resumen-tarifa-valores">
                 <div class="resumen-tarifa-fila">
                     <span>Precio variable</span>
-                    <strong>{{ cotizacion_actual.precio_kwh }} CLP/kWh</strong>
+                    <strong>{{ cotizacion_actual.precio_kwh|floatformat:"3g" }} CLP/kWh</strong>
                 </div>
                 <div class="resumen-tarifa-fila">
                     <span>Cargo fijo</span>
-                    <strong>{{ cotizacion_actual.tarifa.cargo_fijo.valor }} CLP/mes</strong>
+                    <strong>{{ cotizacion_actual.tarifa.cargo_fijo.valor|floatformat:"3g" }} CLP/mes</strong>
                 </div>
                 <div class="resumen-tarifa-fila">
                     <span>Período publicado</span>

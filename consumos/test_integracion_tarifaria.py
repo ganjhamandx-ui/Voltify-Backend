@@ -1,6 +1,7 @@
 import json
 from calendar import monthrange
-from datetime import date, datetime
+from hashlib import sha256
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
@@ -12,7 +13,8 @@ from django.utils import timezone
 
 from .models import Artefacto, Comuna, Consumo, EmpresaElectrica, EstimacionTarifaria, Usuario
 from .tarifas_externas import (
-    CostosSuministro, TarifaNoDisponible, condiciones_vigentes, estimar_consumos, resolver_tarifa,
+    CostosSuministro, TarifaNoDisponible, condiciones_vigentes, consumo_periodo, estimar_consumos,
+    resolver_tarifa,
 )
 
 
@@ -78,7 +80,7 @@ class IntegracionTarifariaTests(TestCase):
         ))
         self.assertContains(cotizado, 'Suministro guardado. Tarifa disponible.')
         self.usuario.refresh_from_db()
-        self.assertEqual(self.usuario.condiciones_tarifarias, {'suministro': {'fet': 1}})
+        self.assertEqual(self.usuario.condiciones_tarifarias, {'rangos_consumo': {'2026-11': 1}})
 
     @patch('django.utils.timezone.localdate', return_value=date(2026, 11, 27))
     def test_revision_preserva_rangos_y_costos_historicos(self, _hoy):
@@ -143,10 +145,36 @@ class IntegracionTarifariaTests(TestCase):
             with self.assertRaisesMessage(TarifaNoDisponible, 'sin_cobertura'):
                 resolver_tarifa(self.usuario, date(2026, 8, 1), date(2026, 8, 31))
 
+    def test_consumo_mensual_respeta_medianoche_local(self):
+        limite = timezone.make_aware(datetime(2026, 11, 1))
+        artefacto = self.usuario.artefacto_set.get()
+        for fecha, kwh in ((limite - timedelta(seconds=1), '0.90'), (limite, '0.20')):
+            Consumo.objects.create(artefacto=artefacto, fecha=fecha, consumo_kwh=Decimal(kwh))
+        consumos = self.usuario.consumo_set
+        self.assertEqual(consumo_periodo(consumos, date(2026, 10, 1), date(2026, 10, 31)), Decimal('10.90'))
+        self.assertEqual(consumo_periodo(consumos, date(2026, 11, 1), date(2026, 11, 30)), Decimal('10.20'))
+
     @patch('django.utils.timezone.localdate', return_value=date(2026, 11, 27))
-    def test_tres_meses_y_caida_del_proveedor(self, _hoy):
+    def test_dashboard_distingue_cobertura_y_condicion_pendiente(self, _hoy):
         with patch('consumos.tarifas_externas.consultar', side_effect=self.proveedor):
             self.confirmar()
+            respuesta = self.client.get('/')
+        dashboard = respuesta.context['dashboard_data']
+        meses = dashboard['tarifas_mensuales']
+        self.assertEqual(meses['2026-11']['estado'], 'disponible')
+        self.assertEqual(meses['2026-10'], {'estado': 'condiciones_requeridas', 'campo': 'fet'})
+        self.assertEqual(meses['2026-09'], {'estado': 'condiciones_requeridas', 'campo': 'fet'})
+        self.assertEqual(meses['2026-08']['estado'], 'sin_cobertura')
+        for archivo in ('dashboard-data.js', 'dashboard.js'):
+            ruta = Path(settings.BASE_DIR) / 'consumos/static/js' / archivo
+            version = sha256(ruta.read_bytes()).hexdigest()[:16]
+            self.assertContains(respuesta, f'/static/js/{archivo}?v={version}')
+
+    @patch('django.utils.timezone.localdate', return_value=date(2026, 11, 27))
+    def test_tres_meses_y_caida_del_proveedor(self, _hoy):
+        self.usuario.condiciones_tarifarias = {'rangos_consumo': {'2026-09': 1}}
+        self.usuario.save(update_fields=['condiciones_tarifarias'])
+        with patch('consumos.tarifas_externas.consultar', side_effect=self.proveedor):
             costos = CostosSuministro(self.usuario)
             total = costos.periodo(self.usuario.consumo_set.all(), date(2026, 9, 1), date(2026, 11, 27))
             self.assertEqual(total, (Decimal('7120.38'), Decimal('2120.17'), Decimal('9240.55')))
@@ -155,8 +183,12 @@ class IntegracionTarifariaTests(TestCase):
             self.assertEqual(self.client.get('/consumos/?periodo=tres_meses').context['costo_energia_total'], total[0])
             self.assertTrue(self.client.get('/metas/').context['tarifa_disponible'])
             self.assertTrue(self.client.get('/consejos/').context['tarifa_disponible'])
-            self.assertContains(self.client.get('/configuracion/'), '734.640 CLP/mes')
-            self.assertContains(self.client.get('/'), 'tarifas_mensuales')
+            self.assertContains(self.client.get('/configuracion/'), '734,640 CLP/mes')
+            dashboard = self.client.get('/').context['dashboard_data']
+            self.assertEqual(
+                [dashboard['tarifas_mensuales'][f'2026-{mes:02d}']['estado'] for mes in (9, 10, 11)],
+                ['disponible'] * 3,
+            )
         with patch('consumos.tarifas_externas.consultar', side_effect=TarifaNoDisponible('proveedor_no_disponible')):
             reporte = self.client.get('/reportes/?periodo=tres_meses')
             self.assertEqual(reporte.context['consumo_total'], Decimal('30'))
@@ -166,5 +198,8 @@ class IntegracionTarifariaTests(TestCase):
             self.assertFalse(self.client.get('/consejos/').context['tarifa_disponible'])
             self.assertContains(self.client.get('/configuracion/'), 'El proveedor de tarifas no está disponible')
             dashboard = self.client.get('/').context['dashboard_data']
-            self.assertEqual(dashboard['tarifas_mensuales'], {})
+            self.assertEqual(
+                {fila['estado'] for fila in dashboard['tarifas_mensuales'].values()},
+                {'proveedor_no_disponible'},
+            )
             self.assertEqual(sum(fila['consumo_kwh'] for fila in dashboard['consumos']), 30)

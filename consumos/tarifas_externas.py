@@ -3,7 +3,7 @@ import json
 import re
 import unicodedata
 from calendar import monthrange
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
@@ -271,7 +271,10 @@ def meses_del_periodo(inicio, fin):
 
 
 def consumo_periodo(consumos, inicio, fin):
-    return consumos.filter(fecha__date__range=(inicio, fin)).aggregate(
+    # Aplica la zona local a los límites, incluso si MySQL carece de tablas horarias.
+    desde = timezone.make_aware(datetime.combine(inicio, time.min))
+    hasta = timezone.make_aware(datetime.combine(fin + timedelta(days=1), time.min))
+    return consumos.filter(fecha__gte=desde, fecha__lt=hasta).aggregate(
         total=Sum('consumo_kwh', default=Decimal('0')),
     )['total']
 
@@ -281,25 +284,33 @@ class CostosSuministro:
 
     def __init__(self, perfil):
         self.perfil = perfil
-        self.claves = claves_suministro(perfil)
         self.tarifas = {}
-        self.proveedor_disponible = True
+        self.error_proveedor = None
 
     def cotizar(self, dia):
+        return self.resultado_mes(dia)[0]
+
+    def resultado_mes(self, dia):
         mes = dia.strftime('%Y-%m')
         if mes not in self.tarifas:
             cotizacion = None
-            if self.claves['distribuidora'] and self.proveedor_disponible:
+            motivo = self.error_proveedor
+            campo = None
+            if motivo is None:
                 primero = dia.replace(day=1)
                 ultimo = dia.replace(day=monthrange(dia.year, dia.month)[1])
                 kwh = consumo_periodo(self.perfil.consumo_set, primero, ultimo)
                 try:
-                    cotizacion, _ = resolver_tarifa(self.perfil, primero, ultimo, kwh)
+                    cotizacion, aclaracion = resolver_tarifa(self.perfil, primero, ultimo, kwh)
                 except TarifaNoDisponible as exc:
-                    self.proveedor_disponible = exc.codigo not in (
-                        'proveedor_no_disponible', 'proveedor_sin_configurar', 'respuesta_invalida',
-                    )
-            self.tarifas[mes] = cotizacion
+                    motivo = exc.codigo
+                    if motivo in ('proveedor_no_disponible', 'proveedor_sin_configurar'):
+                        self.error_proveedor = motivo
+                else:
+                    if aclaracion:
+                        motivo = 'condiciones_requeridas'
+                        campo = aclaracion['campo']
+            self.tarifas[mes] = cotizacion, motivo, campo
         return self.tarifas[mes]
 
     def variable(self, consumo):

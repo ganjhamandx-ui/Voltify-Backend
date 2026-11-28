@@ -200,22 +200,32 @@ function calculateChange(
 }
 
 
-function costosPeriodo(items, start, end) {
+function mesesCosto(start, end) {
     // Los rangos son días de Santiago con fin exclusivo.
     const hasta = new Date(Math.min(end, tomorrowStart));
-    if (start >= hasta) return null;
-    let variable = 0;
-    let fijo = 0;
+    const meses = [];
     for (let dia = start; dia < hasta;) {
         const siguiente = addMonths(startOfMonth(dia), 1);
         const cierre = new Date(Math.min(siguiente, hasta));
-        const tarifa = tarifasMensuales[claveMes(dia)];
-        if (!tarifa) return null;
-        const kwh = sumConsumptions(items.filter(item => item.parsedDate >= dia && item.parsedDate < cierre));
-        const dias = Math.round((cierre - dia) / 86400000);
-        variable += Math.round(kwh * Number(tarifa.variable) * 100);
-        fijo += Math.round(Number(tarifa.fijo) * dias / addDays(siguiente, -1).getDate() * 100);
+        const mes = claveMes(dia);
+        meses.push({ mes, desde: dia, cierre, diasMes: addDays(siguiente, -1).getDate(),
+            tarifa: tarifasMensuales[mes] ?? { estado: "estado_desconocido" } });
         dia = cierre;
+    }
+    return meses;
+}
+
+
+function costosPeriodo(items, start, end) {
+    const meses = mesesCosto(start, end);
+    if (!meses.length || meses.some(({ tarifa }) => tarifa.estado !== "disponible")) return null;
+    let variable = 0;
+    let fijo = 0;
+    for (const { desde, cierre, diasMes, tarifa } of meses) {
+        const kwh = sumConsumptions(items.filter(item => item.parsedDate >= desde && item.parsedDate < cierre));
+        const dias = Math.round((cierre - desde) / 86400000);
+        variable += Math.round(kwh * Number(tarifa.variable) * 100);
+        fijo += Math.round(Number(tarifa.fijo) * dias / diasMes * 100);
     }
     return { variable: variable / 100, fijo: fijo / 100, total: (variable + fijo) / 100 };
 }
@@ -1172,6 +1182,9 @@ function makePeriodData({
     const fixedChargeApplied = costo?.fijo ?? null;
     const tariffAvailable = costo !== null;
     const tarifa = tarifasMensuales[claveMes(start)];
+    const pendientesTarifa = mesesCosto(start, end)
+        .filter(({ tarifa }) => tarifa.estado !== "disponible")
+        .map(({ mes, tarifa }) => ({ mes, estado: tarifa.estado, campo: tarifa.campo }));
 
     return {
         consumptionToday:
@@ -1220,6 +1233,7 @@ function makePeriodData({
             previousBillTotal,
 
         fixedChargeApplied,
+        pendientesTarifa,
 
 
         tariff: {
@@ -1231,8 +1245,8 @@ function makePeriodData({
                 ||
                 "sin_configurar",
 
-            rate: tarifa && claveMes(start) === claveMes(addDays(end, -1)) ? Number(tarifa.variable) : null,
-            monthlyFixedCharge: tarifa && claveMes(start) === claveMes(addDays(end, -1)) ? Number(tarifa.fijo) : null,
+            rate: tarifa?.estado === "disponible" && claveMes(start) === claveMes(addDays(end, -1)) ? Number(tarifa.variable) : null,
+            monthlyFixedCharge: tarifa?.estado === "disponible" && claveMes(start) === claveMes(addDays(end, -1)) ? Number(tarifa.fijo) : null,
 
             company:
                 sourceTariff.empresa
