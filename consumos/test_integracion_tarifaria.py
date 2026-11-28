@@ -1,4 +1,5 @@
 import json
+from calendar import monthrange
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -9,8 +10,10 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
 
-from .models import Artefacto, Comuna, Consumo, EmpresaElectrica, Usuario
-from .tarifas_externas import CostosSuministro, TarifaNoDisponible, resolver_tarifa
+from .models import Artefacto, Comuna, Consumo, EmpresaElectrica, EstimacionTarifaria, Usuario
+from .tarifas_externas import (
+    CostosSuministro, TarifaNoDisponible, condiciones_vigentes, estimar_consumos, resolver_tarifa,
+)
 
 
 class IntegracionTarifariaTests(TestCase):
@@ -76,6 +79,53 @@ class IntegracionTarifariaTests(TestCase):
         self.assertContains(cotizado, 'Suministro guardado. Tarifa disponible.')
         self.usuario.refresh_from_db()
         self.assertEqual(self.usuario.condiciones_tarifarias, {'suministro': {'fet': 1}})
+
+    @patch('django.utils.timezone.localdate', return_value=date(2026, 11, 27))
+    def test_revision_preserva_rangos_y_costos_historicos(self, _hoy):
+        condiciones = {
+            'suministro': {'fet': 1}, '2026-09': {'fet': 1},
+            '2026-10': {'fet': 2}, '2026-11': {'fet': 1},
+        }
+        self.usuario.condiciones_tarifarias = condiciones
+        self.usuario.save(update_fields=['condiciones_tarifarias'])
+
+        def recalcular(mes):
+            resultado = estimar_consumos(self.usuario, {
+                'desde': date(2026, mes, 1), 'hasta': date(2026, mes, monthrange(2026, mes)[1]),
+            })
+            periodo, = resultado['periodos']
+            return periodo['tarifa']['fet'], periodo['kwh'], resultado['total_estimado_clp']
+
+        with patch('consumos.tarifas_externas.consultar', side_effect=self.proveedor):
+            antes = [recalcular(mes) for mes in (9, 10, 11)]
+            self.assertEqual(antes, [(1, '10', '3099.41'), (2, '10', '3112.80'), (1, '10', '3111.03')])
+            instantanea = estimar_consumos(self.usuario, {
+                'desde': date(2026, 9, 1), 'hasta': date(2026, 11, 30),
+            })
+            historial = EstimacionTarifaria.objects.create(usuario=self.usuario, resultado=instantanea)
+
+            respuesta = self.client.post('/configuracion/', self.datos_formulario(revisar_tarifa='fet'))
+            self.assertEqual(respuesta.context['revision_fet'], '2026-11')
+            self.assertEqual(respuesta.context['aclaracion']['campo'], 'fet')
+            self.usuario.refresh_from_db()
+            self.assertEqual(self.usuario.condiciones_tarifarias, condiciones)
+
+            datos = self.datos_formulario(revision_fet='2026-11', campo_tarifa='fet')
+            self.client.post('/configuracion/', {**datos, 'valor_tarifa': '99'})
+            self.usuario.refresh_from_db()
+            self.assertEqual(self.usuario.condiciones_tarifarias, condiciones)
+
+            respuesta = self.client.post('/configuracion/', {**datos, 'valor_tarifa': '2'})
+            self.assertContains(respuesta, 'Suministro guardado. Tarifa disponible.')
+            self.usuario.refresh_from_db()
+            self.assertEqual(self.usuario.condiciones_tarifarias, {
+                **condiciones, 'rangos_consumo': {'2026-11': 2},
+            })
+            self.assertEqual([recalcular(mes) for mes in (9, 10, 11)], [*antes[:2], (2, '10', '3120.26')])
+            self.assertEqual(condiciones_vigentes(self.usuario, date(2026, 12, 1))['fet'], 2)
+            historial.refresh_from_db()
+            self.assertEqual(historial.resultado, instantanea)
+            self.assertEqual(self.usuario.consumo_set.count(), 3)
 
     @patch('django.utils.timezone.localdate', return_value=date(2026, 11, 27))
     def test_no_consulta_suministro_anterior_si_la_combinacion_es_invalida(self, _hoy):

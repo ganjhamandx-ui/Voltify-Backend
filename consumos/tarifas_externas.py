@@ -201,16 +201,22 @@ def condiciones_vigentes(perfil, dia):
     mes = dia.strftime('%Y-%m')
     condiciones = dict(guardadas.get('suministro', {}))
     condiciones.update(guardadas.get(mes, {}))
+    rangos = guardadas.get('rangos_consumo', {})
+    vigencia = max((desde for desde in rangos if desde <= mes), default=None)
+    if vigencia == mes or (vigencia and 'fet' not in guardadas.get(mes, {})):
+        condiciones['fet'] = rangos[vigencia]
     if str(dia.year) in guardadas.get('promedio_anual', {}):
         condiciones['tramo'] = guardadas['promedio_anual'][str(dia.year)]
     return condiciones
 
 
-def resolver_tarifa(perfil, inicio, fin, kwh=Decimal('0')):
+def resolver_tarifa(perfil, inicio, fin, kwh=Decimal('0'), *, revisar_fet=False):
     suministro = claves_suministro(perfil)
     if not suministro['distribuidora']:
         raise TarifaNoDisponible('suministro_pendiente')
     condiciones = condiciones_vigentes(perfil, inicio)
+    if revisar_fet:
+        condiciones.pop('fet', None)
     datos = consultar('candidatas', {**suministro, 'mes': inicio.strftime('%Y-%m')})
     filas = datos.get('datos')
     if not isinstance(filas, list) or not filas or any(not isinstance(fila, dict) for fila in filas):
@@ -231,6 +237,11 @@ def resolver_tarifa(perfil, inicio, fin, kwh=Decimal('0')):
         opciones.append((fila, cotizacion, firma))
     if not opciones:
         raise TarifaNoDisponible('condiciones_fuera_de_cobertura')
+    if revisar_fet:
+        valores = sorted({fila['fet'] for fila, _, _ in opciones})
+        titulo, ayuda = ETIQUETAS['fet']
+        return None, {'campo': 'fet', 'titulo': titulo, 'ayuda': ayuda,
+                      'opciones': [(valor, f'{RANGOS["fet"][valor - 1]} kWh') for valor in valores]}
     if len({firma for _, _, firma in opciones}) == 1:
         # Representante documental de resultados idénticos. No confirma una condición.
         fila, _, _ = min(opciones, key=lambda opcion: opcion[0]['id'])

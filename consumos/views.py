@@ -1,4 +1,5 @@
 from calendar import monthrange
+from copy import deepcopy
 from datetime import date, datetime, timedelta
 from functools import wraps
 import secrets
@@ -1054,6 +1055,8 @@ def configuracion(request):
     hoy = timezone.localdate()
     inicio = hoy.replace(day=1)
     fin = hoy.replace(day=monthrange(hoy.year, hoy.month)[1])
+    mes = inicio.strftime('%Y-%m')
+    revision_fet = request.POST.get('revisar_tarifa') == 'fet' or request.POST.get('revision_fet') == mes
     estado = ''
     aclaracion = cotizacion = None
     guardado = False
@@ -1075,10 +1078,6 @@ def configuracion(request):
                         usuario.condiciones_tarifarias.pop('suministro', None)
                         usuario.condiciones_tarifarias.pop(inicio.strftime('%Y-%m'), None)
                         usuario.condiciones_tarifarias.get('promedio_anual', {}).pop(str(hoy.year), None)
-                    elif revisar == 'fet':
-                        for condiciones in usuario.condiciones_tarifarias.values():
-                            if isinstance(condiciones, dict):
-                                condiciones.pop('fet', None)
                     usuario = form.save(commit=False)
                     usuario.correo = correo
                     usuario.save()
@@ -1091,40 +1090,62 @@ def configuracion(request):
         estado = 'Cambios sin guardar. Revisa los datos del formulario.'
     else:
         try:
-            cotizacion, aclaracion = resolver_tarifa(usuario, inicio, fin)
+            revision_fet = guardado and revision_fet and claves_suministro(usuario) == suministro_anterior
+            cotizacion, aclaracion = resolver_tarifa(usuario, inicio, fin, revisar_fet=revision_fet)
             if (guardado and aclaracion and claves_suministro(usuario) == suministro_anterior
                     and not request.POST.get('revisar_tarifa')
+                    and (not request.POST.get('revision_fet') or revision_fet)
                     and request.POST.get('campo_tarifa') == aclaracion['campo']):
                 campo = aclaracion['campo']
                 valor = request.POST.get('valor_tarifa')
                 opciones = {str(clave): clave for clave, _ in aclaracion['opciones']}
                 if valor in opciones:
+                    anteriores = usuario.condiciones_tarifarias
+                    nuevas = deepcopy(anteriores)
+                    if campo == 'tramo':
+                        nuevas.setdefault('promedio_anual', {})[str(hoy.year)] = opciones[valor]
+                    elif campo == 'fet':
+                        if revision_fet or 'rangos_consumo' in nuevas or any(
+                            isinstance(condicion, dict) and 'fet' in condicion
+                            for condicion in anteriores.values()
+                        ):
+                            nuevas.setdefault('rangos_consumo', {})[mes] = opciones[valor]
+                        else:
+                            nuevas.setdefault('suministro', {})['fet'] = opciones[valor]
+                    else:
+                        nuevas.setdefault('suministro', {})[campo] = opciones[valor]
+                    usuario.condiciones_tarifarias = nuevas
+                    try:
+                        cotizacion, aclaracion = resolver_tarifa(usuario, inicio, fin)
+                    finally:
+                        usuario.condiciones_tarifarias = anteriores
                     with transaction.atomic():
                         actual = Usuario.objects.select_for_update().get(pk=usuario.pk)
-                        if claves_suministro(actual) == claves_suministro(usuario):
-                            guardadas = actual.condiciones_tarifarias
-                            if campo == 'tramo':
-                                guardadas.setdefault('promedio_anual', {})[str(hoy.year)] = opciones[valor]
-                            else:
-                                guardadas.setdefault('suministro', {})[campo] = opciones[valor]
-                            actual.save(update_fields=['condiciones_tarifarias'])
-                            usuario = actual
-                    cotizacion, aclaracion = resolver_tarifa(usuario, inicio, fin)
+                        if (claves_suministro(actual) != claves_suministro(usuario)
+                                or actual.condiciones_tarifarias != anteriores):
+                            raise TarifaNoDisponible('configuracion_modificada')
+                        actual.condiciones_tarifarias = nuevas
+                        actual.save(update_fields=['condiciones_tarifarias'])
+                        usuario = actual
+                        revision_fet = False
             if cotizacion:
                 estado = 'Suministro guardado. Tarifa disponible.' if guardado else 'Tarifa disponible.'
             elif aclaracion:
                 estado = 'Falta un dato para determinar el precio.'
         except TarifaNoDisponible as exc:
+            cotizacion = None
             estado = {
                 'sin_cobertura': 'No hay tarifa publicada para este suministro y período.',
                 'condiciones_fuera_de_cobertura': 'Las condiciones guardadas no tienen tarifa publicada este mes.',
                 'tarifa_ambigua': 'Hay precios distintos sin una combinación identificable. Consulta a tu distribuidora.',
                 'suministro_pendiente': 'Guarda tu región, comuna y distribuidora.',
+                'configuracion_modificada': 'La configuración cambió en otra pestaña. Recarga la página.',
             }.get(exc.codigo, 'El proveedor de tarifas no está disponible. Intenta nuevamente.')
 
     return render(request, 'configuracion.html', {
         'usuario': usuario, 'form': form, 'cotizacion_actual': cotizacion,
         'estado_tarifa': estado, 'aclaracion': aclaracion, 'activa': 'configuracion',
+        'revision_fet': mes if revision_fet and aclaracion else '',
     })
 
 

@@ -32,6 +32,7 @@
         {% elif aclaracion %}
             <div class="configuracion-field">
                 <input type="hidden" name="campo_tarifa" value="{{ aclaracion.campo }}">
+                {% if revision_fet %}<input type="hidden" name="revision_fet" value="{{ revision_fet }}">{% endif %}
                 <label for="valor-tarifa">{{ aclaracion.titulo }}</label>
                 <select id="valor-tarifa" name="valor_tarifa" aria-describedby="ayuda-tarifa">
                     <option value="">Selecciona si conoces el dato</option>
