@@ -145,6 +145,24 @@ class ApiES4Tests(TestCase):
         self.assertEqual(fallo.status_code, 503)
         self.assertFalse(EstimacionTarifaria.objects.exists())
 
+    @patch('django.utils.timezone.localdate', return_value=date(2026, 11, 28))
+    def test_estimacion_sin_tramo_de_referencia_responde_422(self, _hoy):
+        self.token()
+        candidatos = {
+            'version': 'prueba',
+            'datos': [{'opcion': 'BT1', 'red': 'BT_AA', 'tramo': 2, 'fet': 1}],
+        }
+        with patch('consumos.tarifas_externas.consultar', return_value=candidatos) as consulta:
+            respuesta = self.cliente.post('/api/v1/estimaciones/', {
+                'desde': '2026-11-01', 'hasta': '2026-11-05',
+            }, format='json')
+        consulta.assert_called_once_with('candidatas', {
+            'region': 'aysen', 'comuna': 'chile-chico', 'distribuidora': 'edelaysen', 'mes': '2026-11',
+        })
+        self.assertEqual(respuesta.status_code, 422)
+        self.assertEqual(respuesta.json(), {'error': 'referencia_sin_cobertura'})
+        self.assertFalse(EstimacionTarifaria.objects.exists())
+
 
 @override_settings(VOLTIFY_TARIFF_API_URL='https://proveedor.example.test')
 class TransporteTarifarioTests(SimpleTestCase):

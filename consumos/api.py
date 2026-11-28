@@ -150,7 +150,7 @@ def crear_estimacion(request):
         resultado = estimar_consumos(perfil, datos)
     except TarifaNoDisponible as exc:
         estado = 422 if exc.codigo in (
-            'sin_cobertura', 'tarifa_ambigua', 'condiciones_requeridas',
+            'sin_cobertura', 'referencia_sin_cobertura', 'tarifa_ambigua', 'condiciones_requeridas',
             'condiciones_fuera_de_cobertura', 'consumo_fuera_de_rango', 'suministro_pendiente',
         ) else 503
         return Response({'error': exc.codigo}, status=estado)
