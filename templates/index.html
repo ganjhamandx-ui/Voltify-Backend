@@ -14,7 +14,7 @@ href="{% static 'css/voltify.css' %}"
 >
 <link
 rel="stylesheet"
-href="{% static 'css/dashboard.css' %}"
+href="{% dashboard_static 'css/dashboard.css' %}"
 >
 <style>
 .public-body {
@@ -1187,7 +1187,7 @@ public-body
 
     <main class="dashboard-main">
 
-        <div class="dashboard-header">
+        <div class="dashboard-header dashboard-header-tarifa">
 
             <button
                 class="dashboard-mobile-menu"
@@ -1198,10 +1198,24 @@ public-body
                 ☰
             </button>
 
-            <div
-                class="dashboard-controls"
-                style="margin-left: auto;"
-            >
+            {% if resumen_tarifa %}
+                <section class="dashboard-tarifa" aria-label="Tarifa eléctrica del mes actual">
+                    <strong>Tarifa de referencia · {{ mes_publicado|date:"F Y" }}</strong>
+                    {% if resumen_tarifa.estado == 'disponible' %}
+                        <div class="dashboard-tarifa-valores">
+                            <div class="tarifa-precio-etiqueta">
+                                <span>Precio por kWh <strong>{{ resumen_tarifa.variable|floatformat:"2g" }} CLP/kWh</strong></span>
+                                {% include "ayuda_precio_kwh.html" %}
+                            </div>
+                            <span>Cargo fijo mensual <strong>{{ resumen_tarifa.fijo|floatformat:"2g" }} CLP/mes</strong></span>
+                        </div>
+                    {% else %}
+                        <p>{{ estado_tarifa }}</p>
+                    {% endif %}
+                </section>
+            {% endif %}
+
+            <div class="dashboard-controls">
 
                 <div class="period-selector">
 

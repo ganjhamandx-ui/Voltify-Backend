@@ -25,7 +25,10 @@ document.addEventListener('change', event => {
     if (['id_region', 'id_comuna', 'id_empresa'].includes(campo) && document.getElementById('form-configuracion')) {
         const datos = document.getElementById('datos-tarifa');
         datos.hidden = true;
-        datos.querySelectorAll('input, select, button').forEach(control => { control.disabled = true; });
+        const aclaracion = document.getElementById('aclaracion-tarifa');
+        if (aclaracion) aclaracion.hidden = true;
+        document.querySelectorAll('#datos-tarifa button, #aclaracion-tarifa input, #aclaracion-tarifa select')
+            .forEach(control => { control.disabled = true; });
         document.getElementById('estado-tarifa').textContent =
             'Suministro modificado. Guarda los cambios para consultar la tarifa.';
     }
@@ -36,6 +39,7 @@ document.addEventListener('submit', async event => {
     const form = event.target;
     if (form.id !== 'form-configuracion' || !window.fetch) return;
     event.preventDefault();
+    if (form.getAttribute('aria-busy') === 'true') return;
     const estado = document.getElementById('estado-tarifa');
     const datos = document.getElementById('datos-tarifa');
     const cuerpo = new FormData(form, event.submitter);

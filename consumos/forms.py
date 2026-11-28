@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.admin.forms import AdminAuthenticationForm
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from .models import (
     Artefacto,
@@ -9,7 +10,7 @@ from .models import (
     MetaMensual,
     Usuario,
 )
-from .tarifas_externas import TarifaNoDisponible, claves_suministro, territorios
+from .tarifas_externas import TarifaNoDisponible, claves_suministro, registrar_cambio_suministro, territorios
 
 
 MENSAJE_CREDENCIALES_INVALIDAS = 'Acceso no autorizado.'
@@ -77,7 +78,10 @@ class FormularioSuministro(forms.ModelForm):
         perfil = super().save(commit=False)
         claves = tuple(self.cleaned_data[campo] for campo in ('region', 'comuna', 'empresa'))
         if claves != self.actual:
-            perfil.condiciones_tarifarias = {}
+            if perfil.pk:
+                perfil.condiciones_tarifarias = registrar_cambio_suministro(
+                    perfil, timezone.localdate().strftime('%Y-%m'),
+                )
             region, comuna, empresa = self.catalogo[claves]
             perfil.comuna = Comuna.objects.filter(
                 region__iexact=region, nombre_comuna__iexact=comuna,

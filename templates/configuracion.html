@@ -1,4 +1,4 @@
-{% load static %}
+{% load static dashboard_static %}
 <!DOCTYPE html>
 <html lang="es">
 
@@ -19,7 +19,7 @@
 
     <link
         rel="stylesheet"
-        href="{% static 'css/dashboard.css' %}"
+        href="{% dashboard_static 'css/dashboard.css' %}"
     >
 
     <style>
@@ -1021,15 +1021,15 @@
         }
 
         .resumen-tarifa-fila span {
-            color: #71809c;
+            color: #a9bbd8;
 
-            font-size: 10px;
+            font-size: 12px;
         }
 
         .resumen-tarifa-fila strong {
             color: #cbd7ea;
 
-            font-size: 10px;
+            font-size: 12px;
             font-weight: 650;
 
             text-align: right;
@@ -1381,7 +1381,8 @@
 
                         </div>
 
-                        <div class="tarifa-seccion">
+                        {% if aclaracion %}
+                        <div class="tarifa-seccion" id="aclaracion-tarifa">
 
                             <div class="tarifa-titulo">
 
@@ -1410,8 +1411,20 @@
 
                             </div>
 
-                            {% include "resumen_suministro.html" %}
+                            <div class="configuracion-field">
+                                <input type="hidden" name="campo_tarifa" value="{{ aclaracion.campo }}">
+                                {% if revision_fet %}<input type="hidden" name="revision_fet" value="{{ revision_fet }}">{% endif %}
+                                <label for="valor-tarifa">{{ aclaracion.titulo }}</label>
+                                <select id="valor-tarifa" name="valor_tarifa" aria-describedby="ayuda-tarifa">
+                                    <option value="">Selecciona si conoces el dato</option>
+                                    {% for valor, etiqueta in aclaracion.opciones %}
+                                        <option value="{{ valor }}">{{ etiqueta }}</option>
+                                    {% endfor %}
+                                </select>
+                                <p id="ayuda-tarifa" class="tarifa-descripcion">{{ aclaracion.ayuda }}</p>
+                            </div>
                         </div>
+                        {% endif %}
 
                     </div>
 
@@ -1615,12 +1628,7 @@
                             Tarifa eléctrica
                         </div>
 
-                        <div class="resumen-tarifa-estado">
-
-                            <strong>{{ usuario.empresa|default:"Distribuidora pendiente" }}</strong>
-                            <span>{{ usuario.comuna.nombre_comuna }}</span>
-
-                        </div>
+                        {% include "resumen_suministro.html" %}
 
                     </div>
 

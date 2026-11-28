@@ -175,12 +175,14 @@ def claves_suministro(perfil):
     }
 
 
-CAMPOS_CONDICION = ('opcion', 'sector', 'red', 'tramo', 'fet')
+CAMPOS_SUMINISTRO = ('opcion', 'sector', 'red')
+CAMPOS_CONDICION = (*CAMPOS_SUMINISTRO, 'fet')
+REFERENCIA_DESDE = '2026-11'
+TRAMO_RESIDENCIAL_REFERENCIA = 1
 ETIQUETAS = {
     'opcion': ('Tipo de tarifa', 'Usa la opción indicada por tu distribuidora. Si tu boleta la identifica, verifícala allí.'),
     'sector': ('Sector de tu suministro', 'Confirma con tu distribuidora cuál de estos sectores corresponde a tu suministro.'),
     'red': ('Tipo de red', 'Si la boleta no identifica tu tipo de conexión, confírmalo con la distribuidora.'),
-    'tramo': ('Promedio mensual del año anterior', 'Revisa los kWh facturados de la vivienda en el año calendario anterior. Divide el total de los doce meses por doce o pide el promedio a tu distribuidora.'),
     'fet': ('Rango de consumo mensual de la vivienda', 'Usa los kWh facturados en la boleta completa. Este rango se usará para estimar los meses en que siga siendo representativo. Actualízalo si cambia.'),
 }
 REDES = {
@@ -189,20 +191,47 @@ REDES = {
     'BT_AS': 'Alta tensión aérea y baja tensión subterránea',
     'BT_SS': 'Alta y baja tensión subterráneas',
 }
-RANGOS = {
-    'tramo': ('Hasta 200', 'Más de 200 a 210', 'Más de 210 a 220', 'Más de 220 a 230',
-              'Más de 230 a 240', 'Más de 240'),
-    'fet': ('Hasta 350', 'Más de 350 a 500', 'Más de 500 a 1.000', 'Más de 1.000 a 5.000', 'Más de 5.000'),
-}
+RANGOS_FET = ('Hasta 350', 'Más de 350 a 500', 'Más de 500 a 1.000', 'Más de 1.000 a 5.000', 'Más de 5.000')
+
+
+def ultima_vigencia(vigencias, mes):
+    return max((desde for desde in vigencias if desde <= mes), default=None)
+
+
+def registrar_cambio_suministro(perfil, mes):
+    anteriores = dict(perfil.condiciones_tarifarias)
+    historial = list(anteriores.pop('suministros_previos', []))
+    # Si se cambia dos veces durante el mismo mes, conserva el suministro previo a ese mes.
+    if not historial or historial[-1]['hasta_exclusivo'] < mes:
+        historial.append({'hasta_exclusivo': mes, 'suministro': claves_suministro(perfil),
+                          'condiciones': anteriores})
+    return {'suministros_previos': historial}
+
+
+def suministro_y_condiciones(perfil, mes):
+    guardadas = perfil.condiciones_tarifarias
+    for anterior in guardadas.get('suministros_previos', []):
+        if mes < anterior['hasta_exclusivo']:
+            return anterior['suministro'], anterior['condiciones']
+    return claves_suministro(perfil), guardadas
 
 
 def condiciones_vigentes(perfil, dia):
-    guardadas = perfil.condiciones_tarifarias
     mes = dia.strftime('%Y-%m')
-    condiciones = dict(guardadas.get('suministro', {}))
-    condiciones.update(guardadas.get(mes, {}))
+    _, guardadas = suministro_y_condiciones(perfil, mes)
+    return condiciones_del_mes(guardadas, dia, mes)
+
+
+def condiciones_del_mes(guardadas, dia, mes):
+    vigencias = guardadas.get('condiciones_suministro', {})
+    revision = ultima_vigencia(vigencias, mes)
+    condiciones = {**guardadas.get('suministro', {}), **guardadas.get(mes, {})}
+    if revision is not None:
+        for campo in CAMPOS_SUMINISTRO:
+            condiciones.pop(campo, None)
+        condiciones.update(vigencias[revision])
     rangos = guardadas.get('rangos_consumo', {})
-    vigencia = max((desde for desde in rangos if desde <= mes), default=None)
+    vigencia = ultima_vigencia(rangos, mes)
     if vigencia == mes or (vigencia and 'fet' not in guardadas.get(mes, {})):
         condiciones['fet'] = rangos[vigencia]
     if str(dia.year) in guardadas.get('promedio_anual', {}):
@@ -210,54 +239,79 @@ def condiciones_vigentes(perfil, dia):
     return condiciones
 
 
-def resolver_tarifa(perfil, inicio, fin, kwh=Decimal('0'), *, revisar_fet=False):
-    suministro = claves_suministro(perfil)
+def resolver_tarifa(perfil, inicio, fin, kwh=Decimal('0'), *, revisar_fet=False, condiciones_explicitas=None):
+    mes = inicio.strftime('%Y-%m')
+    suministro, guardadas = suministro_y_condiciones(perfil, mes)
     if not suministro['distribuidora']:
         raise TarifaNoDisponible('suministro_pendiente')
-    condiciones = condiciones_vigentes(perfil, inicio)
+    condiciones = condiciones_del_mes(guardadas, inicio, mes)
+    tramo_confirmado = condiciones.pop('tramo', None)
+    if mes < REFERENCIA_DESDE and tramo_confirmado is not None:
+        tramo = tramo_confirmado
+        modo = 'condiciones_historicas'
+    else:
+        tramo = TRAMO_RESIDENCIAL_REFERENCIA
+        modo = 'referencia_historica' if mes < REFERENCIA_DESDE else 'referencia_residencial'
+    if condiciones_explicitas:
+        condiciones.update(condiciones_explicitas)
     if revisar_fet:
         condiciones.pop('fet', None)
-    datos = consultar('candidatas', {**suministro, 'mes': inicio.strftime('%Y-%m')})
+    datos = consultar('candidatas', {**suministro, 'mes': mes})
     filas = datos.get('datos')
     if not isinstance(filas, list) or not filas or any(not isinstance(fila, dict) for fila in filas):
         raise TarifaNoDisponible('respuesta_invalida')
     opciones = []
+    combinaciones_con_tramo = set()
+    combinaciones_sin_tramo = {}
     for fila in filas:
-        tramo = fila.get('tramo')
-        if type(tramo) is not int or not 1 <= tramo <= 6 or any(
+        tramo_publicado = fila.get('tramo')
+        fet_publicado = fila.get('fet')
+        if (type(tramo_publicado) is not int or not 1 <= tramo_publicado <= 6
+                or type(fet_publicado) is not int or not 1 <= fet_publicado <= 5 or any(
             not isinstance(fila.get(campo), str) or not fila[campo] for campo in ('opcion', 'red')
-        ) or (fila.get('sector') is not None and not isinstance(fila['sector'], str)):
+        ) or (fila.get('sector') is not None and not isinstance(fila['sector'], str))):
             raise TarifaNoDisponible('respuesta_invalida')
         if any(fila.get(campo) != valor for campo, valor in condiciones.items()):
             continue
+        combinacion = tuple(fila.get(campo) for campo in CAMPOS_CONDICION)
+        if tramo_publicado != tramo:
+            combinaciones_sin_tramo[combinacion] = fila
+            continue
+        combinaciones_con_tramo.add(combinacion)
         cotizacion = estimar_mes(Decimal('0'), inicio, fin, suministro,
                                  datos={'version': datos['version'], 'tarifa': fila})
         firma = (Decimal(cotizacion['precio_kwh']), importe(fila['cargo_fijo'], 'CLP/mes'),
                  fila['vigente_desde'], fila.get('vigente_hasta'))
         opciones.append((fila, cotizacion, firma))
     if not opciones:
+        if modo != 'condiciones_historicas' and combinaciones_sin_tramo:
+            raise TarifaNoDisponible('referencia_sin_cobertura')
         raise TarifaNoDisponible('condiciones_fuera_de_cobertura')
     if revisar_fet:
         valores = sorted({fila['fet'] for fila, _, _ in opciones})
         titulo, ayuda = ETIQUETAS['fet']
         return None, {'campo': 'fet', 'titulo': titulo, 'ayuda': ayuda,
-                      'opciones': [(valor, f'{RANGOS["fet"][valor - 1]} kWh') for valor in valores]}
-    if len({firma for _, _, firma in opciones}) == 1:
+                      'opciones': [(valor, f'{RANGOS_FET[valor - 1]} kWh') for valor in valores]}
+    sin_tarifa = combinaciones_sin_tramo.keys() - combinaciones_con_tramo
+    if not sin_tarifa and len({firma for _, _, firma in opciones}) == 1:
         # Representante documental de resultados idénticos. No confirma una condición.
         fila, _, _ = min(opciones, key=lambda opcion: opcion[0]['id'])
-        return estimar_mes(kwh, inicio, fin, suministro,
-                           datos={'version': datos['version'], 'tarifa': fila}), None
+        cotizacion = estimar_mes(kwh, inicio, fin, suministro, datos={'version': datos['version'], 'tarifa': fila})
+        cotizacion['criterio'] = {'modo': modo, 'desde': REFERENCIA_DESDE, 'tramo': tramo}
+        return cotizacion, None
+    alternativas = [(fila, firma) for fila, _, firma in opciones]
+    alternativas.extend((combinaciones_sin_tramo[combinacion], None) for combinacion in sin_tarifa)
     for campo in CAMPOS_CONDICION:
         grupos = {}
-        for fila, _, firma in opciones:
+        for fila, firma in alternativas:
             grupos.setdefault(fila.get(campo), set()).add(firma)
         if len(grupos) <= 1 or len({frozenset(firmas) for firmas in grupos.values()}) == 1:
             continue
         if None in grupos:
             continue
         valores = sorted(grupos)
-        nombres = ([(valor, f'{RANGOS[campo][valor - 1]} kWh') for valor in valores]
-                   if campo in RANGOS else [(valor, REDES.get(valor, valor)) for valor in valores])
+        nombres = ([(valor, f'{RANGOS_FET[valor - 1]} kWh') for valor in valores]
+                   if campo == 'fet' else [(valor, REDES.get(valor, valor)) for valor in valores])
         titulo, ayuda = ETIQUETAS[campo]
         return None, {'campo': campo, 'titulo': titulo, 'ayuda': ayuda, 'opciones': nombres}
     raise TarifaNoDisponible('tarifa_ambigua')
@@ -279,6 +333,13 @@ def consumo_periodo(consumos, inicio, fin):
     )['total']
 
 
+def resolver_tarifa_mes(perfil, dia, *, revisar_fet=False):
+    primero = dia.replace(day=1)
+    ultimo = dia.replace(day=monthrange(dia.year, dia.month)[1])
+    kwh = consumo_periodo(perfil.consumo_set, primero, ultimo)
+    return resolver_tarifa(perfil, primero, ultimo, kwh, revisar_fet=revisar_fet)
+
+
 class CostosSuministro:
     """Resuelve cada mes una vez por pantalla; no persiste importes como tarifa."""
 
@@ -297,11 +358,8 @@ class CostosSuministro:
             motivo = self.error_proveedor
             campo = None
             if motivo is None:
-                primero = dia.replace(day=1)
-                ultimo = dia.replace(day=monthrange(dia.year, dia.month)[1])
-                kwh = consumo_periodo(self.perfil.consumo_set, primero, ultimo)
                 try:
-                    cotizacion, aclaracion = resolver_tarifa(self.perfil, primero, ultimo, kwh)
+                    cotizacion, aclaracion = resolver_tarifa_mes(self.perfil, dia)
                 except TarifaNoDisponible as exc:
                     motivo = exc.codigo
                     if motivo in ('proveedor_no_disponible', 'proveedor_sin_configurar'):
@@ -348,10 +406,10 @@ def estimar_consumos(perfil, datos):
         kwh = consumo_periodo(consumos, inicio, cierre)
         ultimo = inicio.replace(day=monthrange(inicio.year, inicio.month)[1])
         kwh_mes = consumo_periodo(consumos, inicio.replace(day=1), ultimo)
-        if explicitas:
+        if 'tramo' in explicitas:
             cotizacion = estimar_mes(kwh, inicio, cierre, {**claves_suministro(perfil), **explicitas})
         else:
-            cotizacion, _ = resolver_tarifa(perfil, inicio, cierre, kwh)
+            cotizacion, _ = resolver_tarifa(perfil, inicio, cierre, kwh, condiciones_explicitas=explicitas)
             if cotizacion is None:
                 raise TarifaNoDisponible('condiciones_requeridas')
         maximo = (350, 500, 1000, 5000, None)[cotizacion['tarifa']['fet'] - 1]

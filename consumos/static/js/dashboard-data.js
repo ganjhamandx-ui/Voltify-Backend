@@ -1182,9 +1182,12 @@ function makePeriodData({
     const fixedChargeApplied = costo?.fijo ?? null;
     const tariffAvailable = costo !== null;
     const tarifa = tarifasMensuales[claveMes(start)];
-    const pendientesTarifa = mesesCosto(start, end)
+    const meses = mesesCosto(start, end);
+    const pendientesTarifa = meses
         .filter(({ tarifa }) => tarifa.estado !== "disponible")
         .map(({ mes, tarifa }) => ({ mes, estado: tarifa.estado, campo: tarifa.campo }));
+    const mesesReferenciaHistorica = meses.filter(({ tarifa }) => tarifa.modo === "referencia_historica")
+        .map(({ mes }) => mes);
 
     return {
         consumptionToday:
@@ -1234,6 +1237,7 @@ function makePeriodData({
 
         fixedChargeApplied,
         pendientesTarifa,
+        mesesReferenciaHistorica,
 
 
         tariff: {

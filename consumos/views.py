@@ -46,7 +46,8 @@ from .models import (
     Usuario,
 )
 from .tarifas_externas import (
-    CostosSuministro, TarifaNoDisponible, claves_suministro, importe, meses_del_periodo, resolver_tarifa,
+    CAMPOS_SUMINISTRO, REFERENCIA_DESDE, CostosSuministro, TarifaNoDisponible, claves_suministro,
+    condiciones_vigentes, importe, meses_del_periodo, resolver_tarifa_mes,
 )
 
 
@@ -54,6 +55,20 @@ from .tarifas_externas import (
 
 COOKIE_PERIODO_DASHBOARD = 'voltify_periodo_dashboard'
 PERIODOS_DASHBOARD_VALIDOS = {'day', 'week', 'month', '3months'}
+MENSAJES_TARIFA = {
+    'sin_cobertura': 'No hay tarifa publicada para este suministro y período.',
+    'referencia_sin_cobertura': 'La publicación no incluye la tarifa de referencia para estas condiciones.',
+    'condiciones_fuera_de_cobertura': 'Las condiciones guardadas no tienen tarifa publicada este mes.',
+    'tarifa_ambigua': 'Hay precios distintos sin una combinación identificable. Consulta a tu distribuidora.',
+    'suministro_pendiente': 'Guarda tu región, comuna y distribuidora.',
+    'condiciones_requeridas': 'Falta un dato del suministro para determinar el precio.',
+    'consumo_fuera_de_rango': 'El consumo registrado supera el rango confirmado. Revisa el rango de tu boleta.',
+    'configuracion_modificada': 'La configuración cambió en otra pestaña. Recarga la página.',
+}
+
+
+def mensaje_tarifa(motivo):
+    return MENSAJES_TARIFA.get(motivo, 'El proveedor de tarifas no está disponible. Intenta nuevamente.')
 
 
 # Exige autenticación nativa y comprueba que la sesión corresponda al perfil Voltify
@@ -137,6 +152,9 @@ def inicio(request):
     if periodo_dashboard not in PERIODOS_DASHBOARD_VALIDOS:
         periodo_dashboard = 'day'
 
+    resumen_tarifa = None
+    hoy = timezone.localdate()
+    mes_publicado = hoy.replace(day=1)
     dashboard_data = {
         'artefactos': [],
         'consumos': [],
@@ -177,9 +195,8 @@ def inicio(request):
         else:
             # Obtiene la informacion tarifaria del usuario para el dashboard
 
-            hoy = timezone.localdate()
             costos = CostosSuministro(usuario)
-            mes_base = hoy.replace(day=1)
+            mes_base = mes_publicado
             primer_mes = (mes_base - timedelta(days=1)).replace(day=1)
             for _ in range(4):
                 primer_mes = (primer_mes - timedelta(days=1)).replace(day=1)
@@ -192,10 +209,12 @@ def inicio(request):
                         'estado': 'disponible',
                         'variable': cotizacion['precio_kwh'],
                         'fijo': str(importe(cotizacion['tarifa']['cargo_fijo'], 'CLP/mes')),
+                        'modo': cotizacion['criterio']['modo'],
                     }
                 else:
                     tarifas[mes] = {'estado': motivo, 'campo': campo}
             dashboard_data['tarifas_mensuales'] = tarifas
+            resumen_tarifa = tarifas[mes_base.strftime('%Y-%m')]
             dashboard_data['fecha_local'] = hoy.isoformat()
             dashboard_data['tarifa'] = {
                 'fuente': 'externa',
@@ -330,6 +349,10 @@ def inicio(request):
 
     data = {
         'dashboard_data': dashboard_data,
+        'resumen_tarifa': resumen_tarifa,
+        'mes_publicado': mes_publicado,
+        'estado_tarifa': mensaje_tarifa(resumen_tarifa['estado'])
+        if resumen_tarifa and resumen_tarifa['estado'] != 'disponible' else '',
         'periodo_dashboard': periodo_dashboard,
         'activa': 'dashboard',
     }
@@ -1058,10 +1081,10 @@ def configuracion(request):
     )
     hoy = timezone.localdate()
     inicio = hoy.replace(day=1)
-    fin = hoy.replace(day=monthrange(hoy.year, hoy.month)[1])
     mes = inicio.strftime('%Y-%m')
     revision_fet = request.POST.get('revisar_tarifa') == 'fet' or request.POST.get('revision_fet') == mes
     estado = ''
+    error_tarifa = None
     aclaracion = cotizacion = None
     guardado = False
     suministro_anterior = claves_suministro(usuario)
@@ -1079,9 +1102,7 @@ def configuracion(request):
                     usuario.condiciones_tarifarias = actual.condiciones_tarifarias
                     revisar = request.POST.get('revisar_tarifa')
                     if revisar == 'todas':
-                        usuario.condiciones_tarifarias.pop('suministro', None)
-                        usuario.condiciones_tarifarias.pop(inicio.strftime('%Y-%m'), None)
-                        usuario.condiciones_tarifarias.get('promedio_anual', {}).pop(str(hoy.year), None)
+                        usuario.condiciones_tarifarias.setdefault('condiciones_suministro', {})[mes] = {}
                     usuario = form.save(commit=False)
                     usuario.correo = correo
                     usuario.save()
@@ -1095,7 +1116,7 @@ def configuracion(request):
     else:
         try:
             revision_fet = guardado and revision_fet and claves_suministro(usuario) == suministro_anterior
-            cotizacion, aclaracion = resolver_tarifa(usuario, inicio, fin, revisar_fet=revision_fet)
+            cotizacion, aclaracion = resolver_tarifa_mes(usuario, inicio, revisar_fet=revision_fet)
             if (guardado and aclaracion and claves_suministro(usuario) == suministro_anterior
                     and not request.POST.get('revisar_tarifa')
                     and (not request.POST.get('revision_fet') or revision_fet)
@@ -1106,15 +1127,17 @@ def configuracion(request):
                 if valor in opciones:
                     anteriores = usuario.condiciones_tarifarias
                     nuevas = deepcopy(anteriores)
-                    if campo == 'tramo':
-                        nuevas.setdefault('promedio_anual', {})[str(hoy.year)] = opciones[valor]
-                    elif campo == 'fet':
+                    if campo == 'fet':
                         nuevas.setdefault('rangos_consumo', {})[mes] = opciones[valor]
                     else:
-                        nuevas.setdefault('suministro', {})[campo] = opciones[valor]
+                        vigentes = condiciones_vigentes(usuario, inicio)
+                        nuevas.setdefault('condiciones_suministro', {})[mes] = {
+                            **{clave: vigentes[clave] for clave in CAMPOS_SUMINISTRO if clave in vigentes},
+                            campo: opciones[valor],
+                        }
                     usuario.condiciones_tarifarias = nuevas
                     try:
-                        cotizacion, aclaracion = resolver_tarifa(usuario, inicio, fin)
+                        cotizacion, aclaracion = resolver_tarifa_mes(usuario, inicio)
                     finally:
                         usuario.condiciones_tarifarias = anteriores
                     with transaction.atomic():
@@ -1132,17 +1155,14 @@ def configuracion(request):
                 estado = 'Falta un dato para determinar el precio.'
         except TarifaNoDisponible as exc:
             cotizacion = None
-            estado = {
-                'sin_cobertura': 'No hay tarifa publicada para este suministro y período.',
-                'condiciones_fuera_de_cobertura': 'Las condiciones guardadas no tienen tarifa publicada este mes.',
-                'tarifa_ambigua': 'Hay precios distintos sin una combinación identificable. Consulta a tu distribuidora.',
-                'suministro_pendiente': 'Guarda tu región, comuna y distribuidora.',
-                'configuracion_modificada': 'La configuración cambió en otra pestaña. Recarga la página.',
-            }.get(exc.codigo, 'El proveedor de tarifas no está disponible. Intenta nuevamente.')
+            error_tarifa = exc.codigo
+            estado = mensaje_tarifa(exc.codigo)
 
     return render(request, 'configuracion.html', {
         'usuario': usuario, 'form': form, 'cotizacion_actual': cotizacion,
         'estado_tarifa': estado, 'aclaracion': aclaracion, 'activa': 'configuracion',
+        'error_tarifa': error_tarifa,
+        'mes_publicado': inicio, 'referencia_desde': date.fromisoformat(REFERENCIA_DESDE + '-01'),
         'revision_fet': mes if revision_fet and aclaracion else '',
     })
 

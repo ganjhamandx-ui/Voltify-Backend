@@ -915,12 +915,13 @@ function renderConsumptionKpi(data) {
 function motivoCosto({ estado, campo }) {
     const campos = {
         opcion: "tipo de tarifa", red: "tipo de red", sector: "sector del suministro",
-        tramo: "promedio del año anterior", fet: "rango de consumo"
+        fet: "rango de consumo"
     };
     const motivos = {
         suministro_pendiente: "falta guardar el suministro",
         condiciones_requeridas: campos[campo] ? `falta confirmar el ${campos[campo]}` : "faltan datos del suministro",
         sin_cobertura: "sin tarifa publicada",
+        referencia_sin_cobertura: "sin tarifa de referencia publicada",
         condiciones_fuera_de_cobertura: "sin tarifa para las condiciones guardadas",
         tarifa_ambigua: "la tarifa no se pudo identificar",
         consumo_fuera_de_rango: "el consumo supera el rango confirmado",
@@ -929,6 +930,13 @@ function motivoCosto({ estado, campo }) {
         respuesta_invalida: "respuesta del proveedor inválida"
     };
     return motivos[estado] ?? "estado de la tarifa no disponible";
+}
+
+
+const formatoMesTarifa = new Intl.DateTimeFormat("es-CL", { month: "long", year: "numeric" });
+
+function nombreMesTarifa(mes) {
+    return formatoMesTarifa.format(new Date(mes + "-01T00:00:00"));
 }
 
 
@@ -991,20 +999,20 @@ function renderCostKpi(data) {
                 ===
                 "month"
 
-                    ? `energía $${energyCost} + cargo fijo $${fixedCharge}`
+                    ? `Estimación · energía $${energyCost} + cargo fijo $${fixedCharge}`
 
-                    : `energía $${energyCost} + cargos fijos $${fixedCharge}`;
+                    : `Estimación · energía $${energyCost} + cargos fijos $${fixedCharge}`;
 
         } else {
             costNote =
                 "costo energético estimado";
         }
+        if (data.mesesReferenciaHistorica.length) {
+            costNote += ` · Referencia histórica: ${data.mesesReferenciaHistorica.map(nombreMesTarifa).join(", ")}`;
+        }
     } else if (data.pendientesTarifa.length) {
-        const formatoMes = new Intl.DateTimeFormat("es-CL", { month: "long", year: "numeric" });
-        costNote = data.pendientesTarifa.map(pendiente => {
-            const mes = formatoMes.format(new Date(pendiente.mes + "-01T00:00:00"));
-            return `${mes}: ${motivoCosto(pendiente)}`;
-        }).join(" · ");
+        costNote = data.pendientesTarifa.map(pendiente =>
+            `${nombreMesTarifa(pendiente.mes)}: ${motivoCosto(pendiente)}`).join(" · ");
         if (currentPeriod !== "month" && dashboardData.month.costAvailable) {
             action = '<p class="kpi-note"><button type="button" class="period-button" id="costViewMonth">Ver mes actual</button></p>';
         } else if (dashboardData.month.pendientesTarifa.some(({ estado }) =>
@@ -1057,7 +1065,7 @@ function renderCostKpi(data) {
             <div class="kpi-data">
 
                 <span class="kpi-label">
-                    Costo estimado
+                    ${includeFixedCharge ? "Consumo + cargo fijo" : "Costo del consumo"}
                 </span>
 
 

@@ -3,48 +3,42 @@
     <div id="datos-tarifa">
         {% if cotizacion_actual %}
             <div class="resumen-tarifa-estado">
-                <strong>{{ usuario.empresa }}</strong>
-                <span>{{ usuario.comuna.nombre_comuna }}</span>
+                <strong>Tarifa de referencia · {{ mes_publicado|date:"F Y" }}</strong>
+                <span>{{ usuario.empresa }} · {{ usuario.comuna.nombre_comuna }}</span>
             </div>
             <div class="resumen-tarifa-valores">
                 <div class="resumen-tarifa-fila">
-                    <span>Precio variable</span>
-                    <strong>{{ cotizacion_actual.precio_kwh|floatformat:"3g" }} CLP/kWh</strong>
+                    <div class="tarifa-precio-etiqueta">
+                        <span>Precio por kWh</span>
+                        {% include "ayuda_precio_kwh.html" %}
+                    </div>
+                    <strong>{{ cotizacion_actual.precio_kwh|floatformat:"2g" }} CLP/kWh</strong>
                 </div>
                 <div class="resumen-tarifa-fila">
-                    <span>Cargo fijo</span>
-                    <strong>{{ cotizacion_actual.tarifa.cargo_fijo.valor|floatformat:"3g" }} CLP/mes</strong>
-                </div>
-                <div class="resumen-tarifa-fila">
-                    <span>Período publicado</span>
-                    <strong>{{ cotizacion_actual.desde }} a {{ cotizacion_actual.hasta }}</strong>
+                    <span>Cargo fijo mensual</span>
+                    <strong>{{ cotizacion_actual.tarifa.cargo_fijo.valor|floatformat:"2g" }} CLP/mes</strong>
                 </div>
             </div>
-            <details>
+            <details class="tarifa-fuente">
                 <summary>Ver fuente y condiciones</summary>
+                <p class="tarifa-descripcion">ETR {{ cotizacion_actual.criterio.tramo }} como referencia desde {{ referencia_desde|date:"F Y" }}.
+                    Los meses anteriores con tramo confirmado conservan ese tramo.</p>
                 <p class="tarifa-descripcion">{{ cotizacion_actual.tarifa.opcion }} · {{ cotizacion_actual.tarifa.fuente.titulo }}
-                    · {{ cotizacion_actual.tarifa.fuente.hoja }}.</p>
-                <p class="tarifa-descripcion">El recargo se estima con el rango de consumo de la vivienda que confirmaste. El consumo de artefactos no representa la boleta completa.</p>
+                    · {{ cotizacion_actual.tarifa.fuente.hoja }} · Versión {{ cotizacion_actual.version }}.</p>
                 <p><a href="{{ cotizacion_actual.tarifa.fuente.url }}">Consultar pliego publicado</a></p>
-                <button type="submit" name="revisar_tarifa" value="fet" class="configuracion-cancelar">Actualizar rango de consumo</button>
-                <button type="submit" name="revisar_tarifa" value="todas" class="configuracion-cancelar">Revisar condiciones</button>
+                <button type="submit" form="form-configuracion" name="revisar_tarifa" value="fet" class="configuracion-cancelar">Actualizar rango de consumo</button>
+                <button type="submit" form="form-configuracion" name="revisar_tarifa" value="todas" class="configuracion-cancelar">Revisar condiciones</button>
             </details>
-        {% elif aclaracion %}
-            <div class="configuracion-field">
-                <input type="hidden" name="campo_tarifa" value="{{ aclaracion.campo }}">
-                {% if revision_fet %}<input type="hidden" name="revision_fet" value="{{ revision_fet }}">{% endif %}
-                <label for="valor-tarifa">{{ aclaracion.titulo }}</label>
-                <select id="valor-tarifa" name="valor_tarifa" aria-describedby="ayuda-tarifa">
-                    <option value="">Selecciona si conoces el dato</option>
-                    {% for valor, etiqueta in aclaracion.opciones %}
-                        <option value="{{ valor }}">{{ etiqueta }}</option>
-                    {% endfor %}
-                </select>
-                <p id="ayuda-tarifa" class="tarifa-descripcion">{{ aclaracion.ayuda }}</p>
+        {% elif usuario.empresa_id %}
+            <div class="resumen-tarifa-estado">
+                <strong>Tarifa de referencia · {{ mes_publicado|date:"F Y" }}</strong>
+                <span>{{ usuario.empresa }} · {{ usuario.comuna.nombre_comuna }}</span>
             </div>
-        {% endif %}
-        {% if not cotizacion_actual and usuario.condiciones_tarifarias %}
-            <button type="submit" name="revisar_tarifa" value="todas" class="configuracion-cancelar">Revisar condiciones guardadas</button>
+            {% if error_tarifa == 'consumo_fuera_de_rango' %}
+                <button type="submit" form="form-configuracion" name="revisar_tarifa" value="fet" class="configuracion-cancelar">Actualizar rango de consumo</button>
+            {% elif error_tarifa == 'condiciones_fuera_de_cobertura' or error_tarifa == 'tarifa_ambigua' %}
+                <button type="submit" form="form-configuracion" name="revisar_tarifa" value="todas" class="configuracion-cancelar">Revisar condiciones guardadas</button>
+            {% endif %}
         {% endif %}
     </div>
 </div>

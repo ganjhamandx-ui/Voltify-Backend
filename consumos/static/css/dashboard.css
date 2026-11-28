@@ -559,6 +559,87 @@
     flex-wrap: wrap;
 }
 
+.dashboard-header-tarifa {
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.dashboard-header-tarifa .dashboard-controls {
+    margin-inline-start: auto;
+}
+
+.dashboard-tarifa {
+    position: relative;
+    min-width: 0;
+    margin-inline-end: auto;
+    padding: 8px 12px;
+    border: 1px solid rgba(77, 137, 255, 0.26);
+    border-radius: 11px;
+    background: rgba(5, 14, 30, 0.72);
+    color: #c1d3f0;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.dashboard-tarifa p,
+.tarifa-kwh-ayuda p {
+    margin: 4px 0;
+}
+
+.dashboard-tarifa-valores,
+.tarifa-precio-etiqueta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: 8px;
+}
+
+.dashboard-tarifa strong {
+    color: #eef4ff;
+}
+
+.resumen-tarifa-valores {
+    position: relative;
+}
+
+.tarifa-kwh-ayuda summary,
+.tarifa-fuente summary {
+    cursor: pointer;
+    color: #9fc5ff;
+}
+
+.tarifa-kwh-ayuda summary {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    min-height: 26px;
+    font-size: 16px;
+    list-style: none;
+}
+
+.tarifa-kwh-ayuda summary::-webkit-details-marker {
+    display: none;
+}
+
+.tarifa-kwh-ayuda div {
+    position: absolute;
+    inset-inline-start: 0;
+    z-index: 5;
+    width: min(100%, 330px);
+    padding: 10px 12px;
+    border: 1px solid #346095;
+    border-radius: 8px;
+    background: #0b1b32;
+    color: #eef4ff;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.tarifa-fuente {
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
 
 .period-selector {
     display: flex;
@@ -1884,6 +1965,11 @@
 
 
 @media (max-width: 650px) {
+
+    .dashboard-header-tarifa .dashboard-tarifa {
+        order: 1;
+        width: 100%;
+    }
 
     .dashboard-controls {
         width: 100%;
